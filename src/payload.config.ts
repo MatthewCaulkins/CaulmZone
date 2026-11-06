@@ -5,8 +5,15 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
-import { Users } from './collections/Users'
+import { Experience } from './collections/Experience'
 import { Media } from './collections/Media'
+import { Projects } from './collections/Projects'
+import { Services } from './collections/Services'
+import { Technologies } from './collections/Technologies'
+import { Testimonials } from './collections/Testimonials'
+import { Users } from './collections/Users'
+
+import { SiteSettings } from './globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,7 +25,9 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Experience, Media, Projects, Services, Technologies, Testimonials, Users],
+
+  globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

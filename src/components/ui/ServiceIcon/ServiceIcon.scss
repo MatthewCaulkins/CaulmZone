@@ -1,0 +1,22 @@
+.service-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-service);
+  transition: color 180ms ease;
+
+  &__symbol {
+    flex-shrink: 0;
+    color: currentColor;
+  }
+
+  &__label {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: inherit;
+  }
+
+  //   &:hover {
+  //     color: var(--color-white);
+  //   }
+}

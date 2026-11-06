@@ -1,0 +1,120 @@
+.work-carousel {
+  position: relative;
+  width: 100%;
+
+  &__track {
+    position: relative;
+    width: 100%;
+    min-height: 24rem;
+    perspective: 1200px;
+  }
+
+  &__item {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(42%, 34rem);
+
+    transition:
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 650ms ease,
+      filter 650ms ease;
+
+    transform-origin: center top;
+
+    .work-projects__card {
+      display: block;
+      width: 100%;
+    }
+
+    &--center {
+      position: relative;
+      left: auto;
+      margin-inline: auto;
+      z-index: 3;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    &--left {
+      z-index: 1;
+      opacity: 0.65;
+      filter: brightness(0.75);
+      transform: translateX(-115%) scale(0.75);
+      pointer-events: none;
+    }
+
+    &--right {
+      z-index: 1;
+      opacity: 0.65;
+      filter: brightness(0.75);
+      transform: translateX(15%) scale(0.75);
+      pointer-events: none;
+    }
+  }
+
+  &__controls {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding-block: 0.5rem;
+    pointer-events: auto;
+  }
+
+  &__button {
+    position: relative;
+    z-index: 6;
+    flex: 0 0 3rem;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 1px solid rgba(190, 205, 255, 0.45);
+    border-radius: 50%;
+    background: rgba(15, 20, 50, 0.5);
+    color: #dbe5ff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    touch-action: manipulation;
+
+    transition:
+      background 200ms ease,
+      border-color 200ms ease,
+      transform 200ms ease;
+
+    &:hover {
+      background: rgba(85, 100, 180, 0.35);
+      border-color: rgba(210, 225, 255, 0.85);
+      transform: scale(1.08);
+    }
+  }
+
+  @media (max-width: 768px) {
+    &__item {
+      width: 75%;
+
+      &--left {
+        transform: translateX(-105%) scale(0.7);
+      }
+
+      &--right {
+        transform: translateX(5%) scale(0.7);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__item,
+    &__button {
+      transition: none;
+    }
+  }
+}
