@@ -1,4 +1,17 @@
 .parallax-scene {
+  --terrain-scale: 1;
+
+  // &__mountains-far,
+  // &__mountains-mid,
+  // &__hills,
+  // &__trees,
+  // &__lake {
+  //   width: calc(100% * var(--terrain-scale));
+  //   height: auto;
+  //   left: 0%;
+  //   top: auto;
+  // }
+
   // --scene-scroll: 0px;
 
   // Overall composition
@@ -6,6 +19,11 @@
   --scene-moon-top: 8%;
   --scene-moon-left: 32%;
   --scene-moon-width: clamp(11rem, 22vw, 20rem);
+
+  // Minimum width as a multiple of viewport height.
+  // These are starting values, not final art direction.
+  // --mountains-mid-min-width: 1.35;
+  // --hills-min-width: 1.5;
 
   // --scene-mountains-far-top: 52%;
   // --scene-mountains-mid-top: 48%;
@@ -16,12 +34,23 @@
 
   --sky-height: 145svh;
 
-  --scene-mountains-far-top: 157svh;
-  --scene-mountains-mid-top: 171svh;
-  --scene-hills-top: 207svh;
+  // --scene-mountains-far-top: 157svh;
+  // --scene-mountains-mid-top: 171svh;
+  // --scene-hills-top: 207svh;
   // --scene-trees-top: 130svh;
-  --scene-trees-bottom: 10svh;
-  --scene-lake-top: 270svh;
+  // --scene-mountains-far-bottom: 115svh;
+  // --scene-mountains-mid-bottom: 100svh;
+  // --scene-hills-bottom: 65svh;
+  // --scene-lake-bottom: 7vh;
+  // --scene-trees-bottom: 15svh;
+
+  // // Starting estimates; tune these independently.
+  // --mountains-far-correction: 0.1875;
+  // --mountains-mid-correction: 0.1875;
+  // --hills-correction: 0.1836;
+  // --trees-correction: 0.125;
+  // --lake-correction: 0.372;
+  // --scene-lake-top: 270svh;
 
   // --scene-mountains-far-top: 105svh;
   // --scene-mountains-mid-top: 115svh;
@@ -223,6 +252,25 @@
   }
 
   // Landscape layers
+  // Updated directly by the responsive layout effect.
+  --terrain-scale: 1;
+  --terrain-bottom-factor: 1;
+
+  // Existing scene positions
+  --scene-mountains-far-bottom: 115svh;
+  --scene-mountains-mid-bottom: 100svh;
+  --scene-hills-bottom: 65svh;
+  --scene-trees-bottom: 15svh;
+  --scene-lake-bottom: 7svh;
+
+  // Existing vertical corrections
+  --mountains-far-correction: 0.1875;
+  --mountains-mid-correction: 0.1875;
+  --hills-correction: 0.1836;
+  --trees-correction: 0.125;
+  --lake-correction: 0.372;
+
+  // Shared layer behavior
   &__layer {
     position: absolute;
     display: block;
@@ -231,74 +279,102 @@
     user-select: none;
     will-change: transform;
 
-    transform: translateY(calc(var(--scene-scroll) * var(--layer-speed)));
+    transform: translateX(var(--layer-x, 0px))
+      translateY(calc(var(--scene-scroll) * var(--layer-speed)));
+  }
+
+  // Responsive mountains and hills
+  &__mountains-far,
+  &__mountains-mid,
+  &__hills {
+    width: calc(100% * var(--terrain-scale));
+    left: calc((100% - 100% * var(--terrain-scale)) / 2);
+    top: auto;
   }
 
   &__mountains-far {
     z-index: 4;
-    top: var(--scene-mountains-far-top);
-    left: 0;
-    width: 100%;
+
+    bottom: calc(
+      var(--scene-mountains-far-bottom) + (100vw - 100svh) * var(--mountains-far-correction) *
+        var(--terrain-bottom-factor)
+    );
   }
 
   &__mountains-mid {
     z-index: 5;
-    top: var(--scene-mountains-mid-top);
-    left: 0;
-    width: 100%;
+
+    bottom: calc(
+      var(--scene-mountains-mid-bottom) + (100vw - 100svh) * var(--mountains-mid-correction) *
+        var(--terrain-bottom-factor)
+    );
   }
 
   &__hills {
     z-index: 6;
-    top: var(--scene-hills-top);
-    left: -10px;
-    width: 100%;
+
+    bottom: calc(
+      var(--scene-hills-bottom) + (100vw - 100svh) * var(--hills-correction) *
+        var(--terrain-bottom-factor)
+    );
   }
 
-  // &__trees-left,
-  // &__trees-right {
+  // Trees and lake keep their own sizing.
+  // Do NOT apply terrain-scale to these yet.
   &__trees {
     z-index: 8;
-    bottom: var(--scene-trees-bottom);
     width: 100%;
-    // width: clamp(30rem, 76vw, 84rem);
+    left: 0;
+
+    bottom: calc(
+      var(--scene-trees-bottom) + (100vw - 100svh) * var(--trees-correction) *
+        var(--terrain-bottom-factor)
+    );
   }
-
-  // &__trees-left {
-  //   left: -7%;
-  // }
-
-  // &__trees-right {
-  //   right: -7%;
-  // }
 
   &__lake {
     z-index: 7;
-    top: var(--scene-lake-top);
-    left: 0;
     width: 100%;
-  }
+    left: 0;
 
-  @media (max-width: 768px) {
-    --scene-moon-left: 50%;
-    --scene-moon-width: clamp(10rem, 40vw, 16rem);
-
-    --scene-mountains-far-top: 37%;
-    --scene-mountains-mid-top: 44%;
-    --scene-hills-top: 55%;
-    // --scene-trees-top: 59%;
-    --scene-trees-bottom: 10svh;
-    --scene-lake-top: 76%;
-
-    // &__trees-left,
-    // &__trees-right {
-    //   width: 55vw;
-    // }
-    &__trees {
-      width: 110vw;
-    }
+    bottom: calc(
+      var(--scene-lake-bottom) + (100vw - 100svh) * var(--lake-correction) *
+        var(--terrain-bottom-factor)
+    );
   }
 }
+//   @media (orientation: portrait) {
+//     .parallax-scene {
+//       &__mountains-far,
+//       &__mountains-mid,
+//       &__hills,
+//       &__trees,
+//       &__lake {
+//         width: max(100%, 120svh);
+//       }
+//     }
+//   }
+
+//   @media (max-width: 768px) {
+//     --scene-moon-left: 50%;
+//     --scene-moon-width: clamp(10rem, 40vw, 16rem);
+
+//     --scene-mountains-far-top: 37%;
+//     --scene-mountains-mid-top: 44%;
+//     --scene-hills-top: 55%;
+//     // --scene-trees-top: 59%;
+//     --scene-trees-bottom: 10svh;
+//     --scene-lake-top: 76%;
+
+//     // &__trees-left,
+//     // &__trees-right {
+//     //   width: 55vw;
+//     // }
+//     &__trees {
+//       width: 110vw;
+//     }
+//   }
+// }
 
 @media (prefers-reduced-motion: reduce) {
   .parallax-scene__shooting-stars {

@@ -6,6 +6,8 @@ import type { CSSProperties } from 'react'
 import './ParallaxScene.scss'
 import { ShootingStars } from './ShootingStars'
 
+import { calculateTerrainLayout } from '@/lib/terrainScale'
+
 const STAR_COUNT = 900
 const STAR_FIELD_HEIGHT = 100
 
@@ -77,6 +79,29 @@ function createStars(count: number): Star[] {
 export function ParallaxScene() {
   const sceneRef = useRef<HTMLDivElement>(null)
   const stars = useMemo(() => createStars(STAR_COUNT), [])
+
+  // Terrain effect
+
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (!scene) return
+
+    const updateTerrainLayout = () => {
+      const { scale, bottomFactor } = calculateTerrainLayout(window.innerWidth, window.innerHeight)
+
+      scene.style.setProperty('--terrain-scale', scale.toFixed(4))
+
+      scene.style.setProperty('--terrain-bottom-factor', bottomFactor.toFixed(4))
+    }
+
+    updateTerrainLayout()
+
+    window.addEventListener('resize', updateTerrainLayout)
+
+    return () => {
+      window.removeEventListener('resize', updateTerrainLayout)
+    }
+  }, [])
 
   useEffect(() => {
     const scene = sceneRef.current
