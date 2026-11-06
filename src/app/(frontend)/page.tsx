@@ -3,10 +3,10 @@ import { getPayload } from 'payload'
 import Link from 'next/link'
 import type { Media } from '@/payload-types'
 
-// import { Hero } from '@/components/hero/Hero/Hero'
 import { HomeIntro } from '@/components/HomeIntro/HomeIntro'
 import { ParallaxScene } from '@/components/ParallaxScene/ParallaxScene'
 import { WorkCarousel } from '@/components/WorkCarousel/WorkCarousel'
+import { ContactForm } from '@/components/ContactForm/ContactForm'
 
 export default async function HomePage() {
   const payload = await getPayload({
@@ -25,11 +25,6 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* <Hero content={settings.hero} />
-
-      <section id="work" className="home-section home-section--work">
-        <div className="container">
-          <div className="work-projects"> */}
       <div className="home-page">
         <HomeIntro />
         <ParallaxScene />
@@ -78,34 +73,10 @@ export default async function HomePage() {
           </section>
 
           <section id="contact" className="home-page__contact">
-            <div className="container scene-floating-content">{/* Contact */}</div>
+            <ContactForm />
           </section>
         </div>
       </div>
-      {/* </div>
-      </section> */}
-      {/* 
-      <section id="approach" className="home-section home-section--approach">
-        <div className="container">
-          <div className="section-placeholder">Approach / capabilities</div>
-        </div>
-      </section>
-
-      <section id="experience" className="home-section home-section--experience">
-        <div className="container">
-          <div className="section-placeholder">Experience timeline</div>
-        </div>
-      </section>
-
-      <section id="art" className="home-section home-section--art">
-        <div className="container">
-          <div className="section-placeholder">Art / 3D / experiments</div>
-        </div>
-      </section>
-
-      <section id="contact" className="home-section home-section--contact">
-        <div className="container"></div>
-      </section> */}
     </>
   )
 }
