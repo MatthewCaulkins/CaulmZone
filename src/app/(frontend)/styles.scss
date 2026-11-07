@@ -254,7 +254,7 @@ svg {
 // Parallax scene
 .home-page {
   --scene-scroll: 0px;
-  --scene-height: 350vh;
+  --scene-height: 350svh;
 
   position: relative;
   min-height: var(--scene-height);
@@ -280,7 +280,7 @@ svg {
     align-items: flex-start;
     justify-content: center;
     min-height: 70svh;
-    padding: 10vh var(--page-gutter) 0;
+    padding: 10svh var(--page-gutter) 0;
 
     h1 {
       margin: 0;

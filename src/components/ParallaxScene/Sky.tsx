@@ -10,7 +10,6 @@ import { NebulaPulse } from './NebulaPulse'
 import { SpiralStars } from './SpiralStars'
 import { Comets } from './Comets'
 import { Aurora } from './Aurora'
-import { Clouds } from './Clouds'
 
 const STAR_COUNT = 900
 const STAR_FIELD_HEIGHT = 100
@@ -114,7 +113,6 @@ export function Sky() {
       </div>
 
       <Aurora />
-      <Clouds />
     </>
   )
 }

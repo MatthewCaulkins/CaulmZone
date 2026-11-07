@@ -121,8 +121,6 @@ export function ContactForm() {
           value={form.website}
           onChange={(event) => update('website', event.target.value)}
         />
-
-        <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <div className="contact-form__intro">
         <h2>Let's talk!</h2>
@@ -222,38 +220,21 @@ export function ContactForm() {
                   <option value="Let's discuss">Let's discuss</option>
                 </select>
               </div>
-              <div className="contact-form__row">
-                <div className="contact-form__field">
-                  <label htmlFor="contact-budget">What's your budget?</label>
-                  <select
-                    id="contact-budget"
-                    value={form.budget}
-                    onChange={(event) => update('budget', event.target.value)}
-                  >
-                    <option value="">Not sure yet</option>
-                    <option value="Under $2,500">Under $2,500</option>
-                    <option value="$2,500–$5,000">$2,500–$5,000</option>
-                    <option value="$5,000–$10,000">$5,000–$10,000</option>
-                    <option value="$10,000–$25,000">$10,000–$25,000</option>
-                    <option value="$25,000+">$25,000+</option>
-                    <option value="Let's discuss">Let's discuss</option>
-                  </select>
-                </div>
-                <div className="contact-form__field">
-                  <label htmlFor="contact-timeline">What's your timeline?</label>
-                  <select
-                    id="contact-timeline"
-                    value={form.timeline}
-                    onChange={(event) => update('timeline', event.target.value)}
-                  >
-                    <option value="">Still figuring it out</option>
-                    <option value="ASAP">As soon as possible</option>
-                    <option value="Within a month">Within a month</option>
-                    <option value="1–3 months">1–3 months</option>
-                    <option value="3+ months">3+ months</option>
-                    <option value="Flexible">Flexible</option>
-                  </select>
-                </div>
+
+              <div className="contact-form__field">
+                <label htmlFor="contact-timeline">What's your timeline?</label>
+                <select
+                  id="contact-timeline"
+                  value={form.timeline}
+                  onChange={(event) => update('timeline', event.target.value)}
+                >
+                  <option value="">Still figuring it out</option>
+                  <option value="ASAP">As soon as possible</option>
+                  <option value="Within a month">Within a month</option>
+                  <option value="1–3 months">1–3 months</option>
+                  <option value="3+ months">3+ months</option>
+                  <option value="Flexible">Flexible</option>
+                </select>
               </div>
             </>
           ) : (
