@@ -25,21 +25,84 @@
     pointer-events: none;
 
     background:
-      radial-gradient(ellipse 28% 16% at 18% 22%, rgba(155, 104, 240, 0.27), transparent 100%),
-      radial-gradient(ellipse 35% 20% at 70% 30%, rgba(71, 146, 230, 0.25), transparent 100%),
-      radial-gradient(ellipse 20% 12% at 44% 14%, rgba(235, 157, 216, 0.2), transparent 100%),
-      radial-gradient(ellipse 32% 12% at 35% 42%, rgba(165, 190, 255, 0.16), transparent 100%),
-      radial-gradient(ellipse 18% 12% at 83% 15%, rgba(92, 232, 202, 0.14), transparent 100%),
-      radial-gradient(ellipse 24% 13% at 55% 58%, rgba(214, 158, 255, 0.17), transparent 100%);
+      radial-gradient(
+        ellipse at 35% 40%,
+        rgba(185, 95, 255, 0.65) 0%,
+        rgba(128, 80, 255, 0.38) 30%,
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse at 65% 55%,
+        rgba(65, 180, 255, 0.55) 0%,
+        rgba(80, 120, 255, 0.3) 40%,
+        transparent 75%
+      ),
+      radial-gradient(ellipse at 50% 70%, rgba(255, 110, 200, 0.3) 0%, transparent 65%);
 
     filter: blur(28px);
     animation: nebula-breathe 16s ease-in-out infinite alternate;
   }
 
-  &__stars {
+  &__nebula-events {
+    position: absolute;
     inset: 0 0 auto;
     height: var(--sky-height);
     z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  &__nebula-pulse {
+    position: absolute;
+    left: var(--pulse-x);
+    top: var(--pulse-y);
+    width: min(55vw, 700px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+
+    background: radial-gradient(
+      ellipse,
+      rgba(170, 120, 255, 0.3) 0%,
+      rgba(95, 145, 255, 0.2) 35%,
+      rgba(185, 120, 230, 0.08) 60%,
+      transparent 75%
+    );
+
+    animation: sky-nebula-pulse var(--pulse-duration) ease-in-out forwards;
+
+    filter: none;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      filter: blur(30px);
+    }
+  }
+
+  &__nebula-ember {
+    position: absolute;
+    left: var(--ember-x);
+    top: var(--ember-y);
+    width: var(--ember-size);
+    height: var(--ember-size);
+    border-radius: 50%;
+    background: var(--ember-color);
+    box-shadow:
+      0 0 5px var(--ember-color),
+      0 0 14px var(--ember-color);
+    opacity: 0;
+
+    animation: nebula-ember-glow var(--pulse-duration) ease-in-out var(--ember-delay) both;
+  }
+
+  &__stars {
+    inset: 0 0 auto;
+    height: var(--sky-height);
+    z-index: 3;
   }
 
   &__star {
@@ -123,14 +186,32 @@
     left: 0;
     width: 100%;
     height: min(65svh, 700px);
-    z-index: 3;
+    z-index: 4;
     overflow: visible;
     pointer-events: none;
   }
 
+  &__spiral-stars,
+  &__comets {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: min(90svh, 900px);
+    pointer-events: none;
+  }
+
+  &__spiral-stars {
+    z-index: 5;
+  }
+
+  &__comets {
+    z-index: 6;
+  }
+
   &__moon-position {
     position: absolute;
-    z-index: 3;
+    z-index: 7;
     top: var(--scene-moon-top);
     left: var(--scene-moon-left);
     width: var(--scene-moon-width);
@@ -165,14 +246,16 @@
       moon-halo-hum 13s ease-in-out infinite,
       moon-halo-flash 31s ease-in-out infinite;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .parallax-scene__shooting-stars {
-    display: none;
+  &__aurora {
+    z-index: 8;
+  }
+  &__clouds {
+    z-index: 9;
   }
 }
 
+// Animations
 @keyframes star-twinkle {
   from {
     opacity: calc(var(--opacity) * 0.45);
@@ -187,37 +270,29 @@
 
 @keyframes star-flare {
   0%,
-  64%,
   100% {
-    opacity: 0.2;
-    transform: rotate(var(--rotation)) scale(0.55);
+    opacity: 0.18;
+    transform: rotate(calc(var(--rotation) - 70deg)) scale(0.4);
   }
 
-  71% {
-    opacity: 0.3;
-    transform: rotate(var(--rotation)) scale(0.8);
+  35% {
+    opacity: 0.35;
+    transform: rotate(calc(var(--rotation) - 25deg)) scale(0.75);
   }
 
-  75% {
-    opacity: 0.85;
-    transform: rotate(var(--rotation)) scale(1.4);
+  55% {
+    opacity: 0.95;
+    transform: rotate(calc(var(--rotation) + 45deg)) scale(1.55);
   }
 
-  82% {
-    opacity: 0.3;
-    transform: rotate(var(--rotation)) scale(0.8);
+  72% {
+    opacity: 0.55;
+    transform: rotate(calc(var(--rotation) + 85deg)) scale(1);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .parallax-scene {
-    &__star {
-      animation: none;
-    }
-
-    &__moon {
-      transform: none;
-    }
+  90% {
+    opacity: 0.22;
+    transform: rotate(calc(var(--rotation) - 35deg)) scale(0.5);
   }
 }
 
@@ -230,6 +305,37 @@
   to {
     opacity: 1;
     transform: scale(1.08) translateY(1%);
+  }
+}
+
+@keyframes sky-nebula-pulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+
+  40% {
+    opacity: var(--pulse-intensity);
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+}
+
+@keyframes nebula-ember-glow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  35%,
+  60% {
+    opacity: 0.95;
+    transform: scale(1.2);
   }
 }
 
@@ -278,9 +384,25 @@
   }
 }
 
+// reduced motion
+
 @media (prefers-reduced-motion: reduce) {
-  .parallax-scene__moon,
-  .parallax-scene__moon-halo {
-    animation: none;
+  .parallax-scene {
+    &__shooting-stars,
+    &__nebula-events,
+    &__spiral-stars,
+    &__comets {
+      display: none;
+    }
+
+    &__star,
+    &__moon-halo {
+      animation: none;
+    }
+
+    &__moon {
+      transform: none;
+      animation: none;
+    }
   }
 }

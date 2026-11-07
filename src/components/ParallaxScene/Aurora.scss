@@ -1,0 +1,98 @@
+.parallax-scene__aurora {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(95svh, 950px);
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+
+  // Don't let the aurora overpower the stars.
+  opacity: 0.9;
+  //   mix-blend-mode: screen;
+}
+
+.aurora {
+  &__curtain {
+    position: absolute;
+    top: -15%;
+    width: 65%;
+    height: 95%;
+    border-radius: 50%;
+    transform-origin: top center;
+    filter: blur(18px);
+    opacity: 0.85;
+    will-change: transform;
+
+    &--one {
+      left: -15%;
+      background: linear-gradient(
+        110deg,
+        transparent 10%,
+        #21d9c3 35%,
+        #639bff 50%,
+        transparent 75%
+      );
+      animation: aurora-drift-one 26s ease-in-out infinite alternate;
+    }
+
+    &--two {
+      left: 25%;
+      background: linear-gradient(
+        75deg,
+        transparent 10%,
+        #9955ff 30%,
+        #d26aff 48%,
+        #438cff 65%,
+        transparent 85%
+      );
+      animation: aurora-drift-two 34s ease-in-out infinite alternate;
+    }
+
+    &--three {
+      right: -25%;
+      background: linear-gradient(
+        125deg,
+        transparent 15%,
+        #3f9dff 35%,
+        #68f5dd 50%,
+        #c076ff 65%,
+        transparent 85%
+      );
+      animation: aurora-drift-three 29s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes aurora-drift-one {
+  from {
+    transform: translateX(-8%) rotate(-12deg) scaleX(0.85);
+  }
+  to {
+    transform: translateX(12%) rotate(8deg) scaleX(1.15);
+  }
+}
+
+@keyframes aurora-drift-two {
+  from {
+    transform: translateX(8%) rotate(12deg) scaleX(0.9);
+  }
+  to {
+    transform: translateX(-12%) rotate(-10deg) scaleX(1.2);
+  }
+}
+
+@keyframes aurora-drift-three {
+  from {
+    transform: translateX(-12%) rotate(-8deg) scaleX(1);
+  }
+  to {
+    transform: translateX(10%) rotate(14deg) scaleX(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora__curtain {
+    animation: none;
+    will-change: auto;
+  }
+}

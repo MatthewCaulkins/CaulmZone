@@ -16,6 +16,16 @@
     width: min(90%, 70rem);
     opacity: 0;
     animation: intro-arrive 1200ms ease-out 300ms both;
+
+    transition:
+      opacity 500ms ease,
+      visibility 500ms ease;
+
+    &--hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
   }
 
   h1 {

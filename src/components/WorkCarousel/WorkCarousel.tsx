@@ -27,31 +27,33 @@ export function WorkCarousel({ children }: WorkCarouselProps) {
 
   return (
     <div className="work-carousel">
-      <div className="work-carousel__controls">
-        <button
-          type="button"
-          className="work-carousel__button"
-          onClick={previous}
-          aria-label="Previous project"
-          disabled={count <= 1}
-        >
-          <span aria-hidden="true">‹</span>
-        </button>
+      {cards.length > 1 && (
+        <div className="work-carousel__controls">
+          <button
+            type="button"
+            className="work-carousel__button"
+            onClick={previous}
+            aria-label="Previous project"
+            disabled={count <= 1}
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
 
-        <span className="work-carousel__counter">
-          {activeIndex + 1} / {count}
-        </span>
+          <span className="work-carousel__counter">
+            {activeIndex + 1} / {count}
+          </span>
 
-        <button
-          type="button"
-          className="work-carousel__button"
-          onClick={next}
-          aria-label="Next project"
-          disabled={count <= 1}
-        >
-          <span aria-hidden="true">›</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            className="work-carousel__button"
+            onClick={next}
+            aria-label="Next project"
+            disabled={count <= 1}
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      )}
 
       <div className="work-carousel__track">
         {cards.map((card, index) => {

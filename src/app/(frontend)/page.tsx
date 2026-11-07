@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import Link from 'next/link'
 import type { Media } from '@/payload-types'
 
+import { StargazeContent } from '@/components/StargazeContent/StargazeContent'
 import { HomeIntro } from '@/components/HomeIntro/HomeIntro'
 import { ParallaxScene } from '@/components/ParallaxScene/ParallaxScene'
 import { WorkCarousel } from '@/components/WorkCarousel/WorkCarousel'
@@ -30,7 +31,7 @@ export default async function HomePage() {
         <HomeIntro />
         <ParallaxScene />
 
-        <div className="home-page__content">
+        <StargazeContent>
           <section className="home-page__sky"></section>
 
           <section id="work" className="home-page__work">
@@ -76,7 +77,7 @@ export default async function HomePage() {
           <section id="contact" className="home-page__contact">
             <ContactForm />
           </section>
-        </div>
+        </StargazeContent>
       </div>
       <Footer />
     </>

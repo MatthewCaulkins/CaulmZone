@@ -1,5 +1,7 @@
 'use client'
 
+import type { SkyDirector } from './SkyDirector'
+
 import { useEffect, useRef } from 'react'
 
 type Point = { x: number; y: number }
@@ -38,8 +40,16 @@ function pointOnCurve(m: Meteor, t: number): Point {
   }
 }
 
-export function ShootingStars() {
+export function ShootingStars({ director }: { director: SkyDirector }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  const pendingSpawns = { current: 0 }
+
+  const unsubscribe = director.subscribe((event) => {
+    if (event.type === 'shooting-star') {
+      pendingSpawns.current += event.count
+    }
+  })
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -52,7 +62,6 @@ export function ShootingStars() {
     let height = 0
     let frame = 0
     let lastTime = 0
-    let nextSpawn = 0
     let meteors: Meteor[] = []
 
     function resize() {
@@ -97,24 +106,20 @@ export function ShootingStars() {
       if (document.hidden || reducedMotion.matches || !width || !height) {
         ctx!.clearRect(0, 0, width, height)
         lastTime = now
-        nextSpawn = now + random(450, 1600)
         return
       }
 
       if (!lastTime) {
         lastTime = now
-        nextSpawn = now + random(200, 500)
       }
 
       ctx!.clearRect(0, 0, width, height)
 
-      if (now >= nextSpawn) {
+      const count = pendingSpawns.current
+      pendingSpawns.current = 0
+
+      for (let i = 0; i < count; i++) {
         spawn(now)
-
-        // Occasional overlapping meteors.
-        if (Math.random() < 0.48) spawn(now)
-
-        nextSpawn = now + random(900, 2600)
       }
 
       meteors = meteors.filter((m) => now - m.born < m.duration)
@@ -174,8 +179,9 @@ export function ShootingStars() {
     return () => {
       window.cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
+      unsubscribe
     }
-  }, [])
+  }, [director])
 
   return <canvas ref={canvasRef} className="parallax-scene__shooting-stars" aria-hidden="true" />
 }

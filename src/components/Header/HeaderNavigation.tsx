@@ -1,10 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
+
 import type { MouseEvent } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
+import { MusicPlayer } from '../MusicPlayer/MusicPlayer'
 
 const navigation = [
   { label: 'Work', sectionId: 'work' },
@@ -61,6 +64,27 @@ export function HeaderNavigation() {
 
     return () => window.removeEventListener('keydown', onEscape)
   }, [menuOpen])
+
+  const [stargazing, setStargazing] = useState(false)
+
+  useEffect(() => {
+    const handleChange = (event: Event) => {
+      const customEvent = event as CustomEvent<{ active: boolean }>
+      setStargazing(customEvent.detail.active)
+    }
+
+    window.addEventListener('caulmzone:stargaze-changed', handleChange)
+
+    return () => {
+      window.removeEventListener('caulmzone:stargaze-changed', handleChange)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (pathname !== '/') {
+      setStargazing(false)
+    }
+  }, [pathname])
 
   const hasSurface = !isHome || scrolled || menuOpen
 
@@ -149,6 +173,25 @@ export function HeaderNavigation() {
               {item.label}
             </Link>
           ))}
+
+          <MusicPlayer />
+
+          {pathname === '/' && (
+            <button
+              type="button"
+              className={`header__stargaze-toggle ${
+                stargazing ? 'header__stargaze-toggle--active' : ''
+              }`}
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('caulmzone:toggle-stargaze'))
+              }}
+              aria-pressed={stargazing}
+              aria-label={stargazing ? 'Exit Stargaze mode' : 'Enter Stargaze mode'}
+              title={stargazing ? 'Exit Stargaze' : 'Stargaze'}
+            >
+              {stargazing ? <Eye size={19} /> : <EyeOff size={19} />}
+            </button>
+          )}
         </nav>
       </div>
     </header>

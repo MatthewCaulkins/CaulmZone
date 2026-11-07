@@ -264,6 +264,15 @@ svg {
   &__content {
     position: relative;
     z-index: 10;
+    transition:
+      opacity 500ms ease,
+      visibility 500ms ease;
+
+    &--hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
   }
 
   &__sky {

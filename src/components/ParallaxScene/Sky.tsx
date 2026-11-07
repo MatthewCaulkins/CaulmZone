@@ -1,10 +1,16 @@
 'use client'
 
-import { useMemo } from 'react'
-import type { CSSProperties } from 'react'
+import { useMemo, useEffect, CSSProperties } from 'react'
 
 import './Sky.scss'
+
+import { SkyDirector } from './SkyDirector'
 import { ShootingStars } from './ShootingStars'
+import { NebulaPulse } from './NebulaPulse'
+import { SpiralStars } from './SpiralStars'
+import { Comets } from './Comets'
+import { Aurora } from './Aurora'
+import { Clouds } from './Clouds'
 
 const STAR_COUNT = 900
 const STAR_FIELD_HEIGHT = 100
@@ -60,11 +66,21 @@ function createStars(count: number): Star[] {
 
 export function Sky() {
   const stars = useMemo(() => createStars(STAR_COUNT), [])
+  const director = useMemo(() => new SkyDirector(), [])
+
+  useEffect(() => {
+    director.start()
+
+    return () => {
+      director.stop()
+    }
+  }, [director])
 
   return (
     <>
       <div className="parallax-scene__sky" />
       <div className="parallax-scene__nebula" />
+      <NebulaPulse director={director} />
 
       <div className="parallax-scene__stars">
         {stars.map((star) => (
@@ -88,12 +104,17 @@ export function Sky() {
         ))}
       </div>
 
-      <ShootingStars />
+      <ShootingStars director={director} />
+      <SpiralStars director={director} />
+      <Comets director={director} />
 
       <div className="parallax-scene__moon-position">
         <div className="parallax-scene__moon-halo" />
         <img className="parallax-scene__moon" src="/scene/moon.png" alt="" draggable={false} />
       </div>
+
+      <Aurora />
+      <Clouds />
     </>
   )
 }
