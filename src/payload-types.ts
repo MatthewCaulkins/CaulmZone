@@ -170,6 +170,8 @@ export interface Experience {
 export interface Media {
   id: number;
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -321,12 +323,19 @@ export interface Service {
     | 'book-open'
     | 'box'
     | 'chart-no-axes-combined'
+    | 'chart-line'
     | 'code-2'
+    | 'database'
+    | 'file-pen-line'
     | 'gamepad-2'
+    | 'layers'
+    | 'mouse-pointer-click'
     | 'paintbrush'
     | 'palette'
     | 'panels-top-left'
     | 'presentation'
+    | 'search'
+    | 'shield-check'
     | 'workflow';
   category: 'development' | 'design' | 'creative' | 'consulting';
   description?: string | null;
@@ -510,6 +519,8 @@ export interface ExperienceSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

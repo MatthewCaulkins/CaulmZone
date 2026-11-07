@@ -10,6 +10,9 @@ import { WorkCarousel } from '@/components/WorkCarousel/WorkCarousel'
 import { ContactForm } from '@/components/ContactForm/ContactForm'
 import { Footer } from '@/components/Footer/Footer'
 
+// Content comes from Payload at request time (no DB needed at build).
+export const dynamic = 'force-dynamic'
+
 export default async function HomePage() {
   const payload = await getPayload({
     config: configPromise,

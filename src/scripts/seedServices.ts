@@ -78,6 +78,55 @@ const services: ServiceSeed[] = [
     category: 'consulting',
     description: 'Technical discovery, architecture, planning, and development guidance.',
   },
+  {
+    name: 'Search Engineering',
+    iconName: 'search',
+    slug: 'search-engineering',
+    category: 'development',
+    description: 'Site search, relevance tuning, faceted filtering, and content discoverability.',
+  },
+  {
+    name: 'Analytics & Reporting',
+    iconName: 'chart-line',
+    slug: 'analytics-reporting',
+    category: 'development',
+    description: 'Analytics implementation, event tracking, and reporting dashboards.',
+  },
+  {
+    name: 'UX Development',
+    iconName: 'mouse-pointer-click',
+    slug: 'ux-development',
+    category: 'design',
+    description: 'Accessible, responsive interfaces and interactions built from design to code.',
+  },
+  {
+    name: 'Full-Stack Development',
+    iconName: 'layers',
+    slug: 'full-stack-development',
+    category: 'development',
+    description: 'End-to-end builds spanning frontend, backend, APIs, and deployment.',
+  },
+  {
+    name: 'Editorial Workflow Design',
+    iconName: 'file-pen-line',
+    slug: 'editorial-workflow-design',
+    category: 'consulting',
+    description: 'Publishing workflows, roles, and review processes that fit how teams work.',
+  },
+  {
+    name: 'Database Design',
+    iconName: 'database',
+    slug: 'database-design',
+    category: 'development',
+    description: 'Data modeling, schema design, migrations, and query performance.',
+  },
+  {
+    name: 'Authentication & Access Control',
+    iconName: 'shield-check',
+    slug: 'authentication-access-control',
+    category: 'development',
+    description: 'Secure sign-in, user roles, permissions, and protected content.',
+  },
 ]
 
 async function main(): Promise<void> {
@@ -91,17 +140,20 @@ async function main(): Promise<void> {
 
   try {
     for (const service of services) {
+      // Match by slug, falling back to name (also unique) so entries created
+      // in the admin under a different slug are adopted, not duplicated.
       const existing = await payload.find({
         collection: 'services',
         where: {
-          slug: { equals: service.slug },
+          or: [{ slug: { equals: service.slug } }, { name: { equals: service.name } }],
         },
-        limit: 1,
+        limit: 2,
         depth: 0,
         pagination: false,
       })
 
-      const record = existing.docs[0]
+      const record =
+        existing.docs.find((doc) => doc.slug === service.slug) ?? existing.docs[0]
 
       if (!record) {
         await payload.create({
@@ -116,6 +168,7 @@ async function main(): Promise<void> {
 
       const changed =
         record.name !== service.name ||
+        record.slug !== service.slug ||
         record.category !== service.category ||
         record.description !== service.description ||
         record.iconName !== service.iconName
@@ -131,6 +184,7 @@ async function main(): Promise<void> {
         id: record.id,
         data: {
           name: service.name,
+          slug: service.slug,
           category: service.category,
           description: service.description,
           iconName: service.iconName,

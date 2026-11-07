@@ -1,0 +1,9 @@
+# Caddy gets and renews Let's Encrypt certificates automatically.
+caulm.zone {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+www.caulm.zone {
+	redir https://caulm.zone{uri} permanent
+}

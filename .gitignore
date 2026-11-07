@@ -52,3 +52,8 @@ node_modules/
 /playwright/.cache/
 
 /email-preview
+
+# Deploy: database dumps, production secrets, preview output
+/backups
+/deploy/.env.production
+*.dump

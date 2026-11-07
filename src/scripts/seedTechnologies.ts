@@ -43,6 +43,7 @@ const technologies: Seed[] = [
   { name: 'Payload CMS', slug: 'payload-cms', category: 'cms', icon: 'payloadcms' },
   { name: 'WooCommerce', slug: 'woocommerce', category: 'cms', icon: 'woocommerce' },
   { name: 'Advanced Custom Fields', slug: 'advanced-custom-fields', category: 'cms', icon: 'acf' },
+  { name: 'SearchWP', slug: 'searchwp', category: 'cms' },
 
   // Databases
   { name: 'PostgreSQL', slug: 'postgresql', category: 'database', icon: 'postgresql' },
@@ -69,7 +70,13 @@ const technologies: Seed[] = [
     category: 'integration',
     icon: 'googlemaps',
   },
-  { name: 'GA4', slug: 'ga4', category: 'integration', icon: 'googleanalytics' },
+  // Slug stays 'ga4' so the existing record (and its icon) is renamed, not duplicated.
+  {
+    name: 'Google Analytics 4',
+    slug: 'ga4',
+    category: 'integration',
+    icon: 'googleanalytics',
+  },
   {
     name: 'Google Tag Manager',
     slug: 'google-tag-manager',
@@ -185,16 +192,19 @@ async function seedTechnologies(payload: Payload): Promise<void> {
 
   for (const technology of technologies) {
     try {
+      // Match by slug, falling back to name (also unique) so entries created
+      // in the admin under a different slug are adopted, not duplicated.
       const existing = await payload.find({
         collection: 'technologies',
         where: {
-          slug: { equals: technology.slug },
+          or: [{ slug: { equals: technology.slug } }, { name: { equals: technology.name } }],
         },
-        limit: 1,
+        limit: 2,
         depth: 0,
       })
 
-      const record = existing.docs[0]
+      const record =
+        existing.docs.find((doc) => doc.slug === technology.slug) ?? existing.docs[0]
 
       // Preserve any icon manually assigned in the admin.
       const hasIcon = Boolean(record?.icon)
@@ -219,6 +229,7 @@ async function seedTechnologies(payload: Payload): Promise<void> {
       } else {
         const changed =
           record.name !== data.name ||
+          record.slug !== data.slug ||
           record.category !== data.category ||
           (iconId !== undefined && !hasIcon)
 
@@ -266,7 +277,11 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error) => {
-  console.error(error)
-  process.exitCode = 1
-})
+main()
+  .catch((error) => {
+    console.error(error)
+    process.exitCode = 1
+  })
+  // Lingering HTTP keep-alive sockets from icon downloads can hold the event
+  // loop open after the DB pool is closed, so exit explicitly.
+  .finally(() => process.exit())

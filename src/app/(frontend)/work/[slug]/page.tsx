@@ -5,6 +5,9 @@ import type { Metadata } from 'next'
 
 import { ProjectView } from '@/components/ProjectView/ProjectView'
 
+// Content comes from Payload at request time (no DB needed at build).
+export const dynamic = 'force-dynamic'
+
 type Props = {
   params: Promise<{ slug: string }>
 }
