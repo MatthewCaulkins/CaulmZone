@@ -27,30 +27,13 @@ export function WorkCarousel({ children }: WorkCarouselProps) {
 
   return (
     <div className="work-carousel">
-      <div className="work-carousel__track">
-        {cards.map((card, index) => {
-          const offset = (index - activeIndex + count) % count
-
-          const position = offset === 0 ? 'center' : offset <= count / 2 ? 'right' : 'left'
-
-          return (
-            <div
-              key={index}
-              className={`work-carousel__item work-carousel__item--${position}`}
-              aria-hidden={position !== 'center'}
-            >
-              {card}
-            </div>
-          )
-        })}
-      </div>
-
       <div className="work-carousel__controls">
         <button
           type="button"
           className="work-carousel__button"
           onClick={previous}
           aria-label="Previous project"
+          disabled={count <= 1}
         >
           <span aria-hidden="true">‹</span>
         </button>
@@ -64,9 +47,36 @@ export function WorkCarousel({ children }: WorkCarouselProps) {
           className="work-carousel__button"
           onClick={next}
           aria-label="Next project"
+          disabled={count <= 1}
         >
           <span aria-hidden="true">›</span>
         </button>
+      </div>
+
+      <div className="work-carousel__track">
+        {cards.map((card, index) => {
+          const offset = (index - activeIndex + count) % count
+
+          const position =
+            offset === 0
+              ? 'center'
+              : offset === 1
+                ? 'right'
+                : offset === count - 1
+                  ? 'left'
+                  : 'back'
+
+          return (
+            <div
+              key={index}
+              className={`work-carousel__item work-carousel__item--${position}`}
+              aria-hidden={position !== 'center'}
+              inert={position !== 'center'}
+            >
+              {card}
+            </div>
+          )
+        })}
       </div>
     </div>
   )

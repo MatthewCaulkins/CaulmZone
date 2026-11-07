@@ -19,6 +19,7 @@ import { ServiceIcon } from '@/components/ui/ServiceIcon/ServiceIcon'
 import './ProjectView.scss'
 
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { HomeIntro } from '@/components/HomeIntro/HomeIntro'
 
 type Props = {
   project: Project
@@ -147,224 +148,227 @@ export function ProjectView({ project }: Props) {
   }
 
   return (
-    <article className="project-view">
-      <div className="project-view__atmosphere" aria-hidden="true" />
+    <>
+      <HomeIntro />
+      <article className="project-view">
+        <div className="project-view__atmosphere" aria-hidden="true" />
 
-      <div className="project-view__container">
-        <div className="project-view__topbar">
-          <Link href="/#work" className="project-view__back">
-            <ArrowLeft size={16} />
-            Back to Work
-          </Link>
+        <div className="project-view__container">
+          <div className="project-view__topbar">
+            <Link href="/#work" className="project-view__back">
+              <ArrowLeft size={16} />
+              Back to Work
+            </Link>
 
-          {/* <span className="project-view__eyebrow">
+            {/* <span className="project-view__eyebrow">
             {project.grouping === 'sketchbook' ? 'THE SKETCHBOOK' : 'SELECTED WORK'}
           </span> */}
-        </div>
-
-        <header className="project-view__header">
-          <div className="project-view__header-content">
-            <h1>{project.title}</h1>
-
-            {project.role && <h2 className="project-view__role">{project.role}</h2>}
-
-            {services.length > 0 && (
-              <div className="project-view__services">
-                {services.map((service) => (
-                  <ServiceIcon key={service.id} service={service} showLabel />
-                ))}
-              </div>
-            )}
-
-            {project.projectURL && (
-              <h3 className="project-view__header-link">
-                <a href={project.projectURL} target="_blank" rel="noopener noreferrer">
-                  Visit Project
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </a>
-              </h3>
-            )}
-
-            {project.excerpt && <p className="project-view__excerpt">{project.excerpt}</p>}
           </div>
-        </header>
 
-        <nav className="project-view__features" aria-label="Project features">
-          <button
-            type="button"
-            className={featureIndex === -1 ? 'is-active' : ''}
-            onClick={() => selectFeature(-1)}
-            aria-current={featureIndex === -1 ? 'true' : undefined}
-          >
-            Overview
-          </button>
+          <header className="project-view__header">
+            <div className="project-view__header-content">
+              <h1>{project.title}</h1>
 
-          {features.map((feature, index) => (
+              {project.role && <h2 className="project-view__role">{project.role}</h2>}
+
+              {services.length > 0 && (
+                <div className="project-view__services">
+                  {services.map((service) => (
+                    <ServiceIcon key={service.id} service={service} showLabel />
+                  ))}
+                </div>
+              )}
+
+              {project.projectURL && (
+                <h3 className="project-view__header-link">
+                  <a href={project.projectURL} target="_blank" rel="noopener noreferrer">
+                    Visit Project
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                </h3>
+              )}
+
+              {project.excerpt && <p className="project-view__excerpt">{project.excerpt}</p>}
+            </div>
+          </header>
+
+          <nav className="project-view__features" aria-label="Project features">
             <button
               type="button"
-              key={feature.id ?? index}
-              className={featureIndex === index ? 'is-active' : ''}
-              onClick={() => selectFeature(index)}
-              aria-current={featureIndex === index ? 'true' : undefined}
+              className={featureIndex === -1 ? 'is-active' : ''}
+              onClick={() => selectFeature(-1)}
+              aria-current={featureIndex === -1 ? 'true' : undefined}
             >
-              {feature.title}
+              Overview
             </button>
-          ))}
-        </nav>
 
-        <div className="project-view__stage">
-          <div className="project-view__visual">
-            {!selectedFeature && (
-              <>
-                {technologies.length > 0 && (
-                  <div className="project-view__overview-technologies">
-                    <h3>Built With</h3>
+            {features.map((feature, index) => (
+              <button
+                type="button"
+                key={feature.id ?? index}
+                className={featureIndex === index ? 'is-active' : ''}
+                onClick={() => selectFeature(index)}
+                aria-current={featureIndex === index ? 'true' : undefined}
+              >
+                {feature.title}
+              </button>
+            ))}
+          </nav>
 
-                    <div className="project-view__technologies">
-                      {technologies.map((technology) => (
-                        <TechnologyIcon key={technology.id} technology={technology} />
-                      ))}
+          <div className="project-view__stage">
+            <div className="project-view__visual">
+              {!selectedFeature && (
+                <>
+                  {technologies.length > 0 && (
+                    <div className="project-view__overview-technologies">
+                      <h3>Built With</h3>
+
+                      <div className="project-view__technologies">
+                        {technologies.map((technology) => (
+                          <TechnologyIcon key={technology.id} technology={technology} />
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
+                </>
+              )}
+              <div className="project-view__screen">
+                {selectedMedia ? (
+                  <ProjectMedia
+                    key={`${featureIndex}-${mediaIndex}`}
+                    item={selectedMedia}
+                    poster={poster}
+                  />
+                ) : poster ? (
+                  <img
+                    src={poster}
+                    alt={getMedia(project.heroImage)?.alt ?? project.title}
+                    className="project-view__media-image"
+                  />
+                ) : (
+                  <div className="project-view__media-empty">{project.title}</div>
                 )}
-              </>
-            )}
-            <div className="project-view__screen">
-              {selectedMedia ? (
-                <ProjectMedia
-                  key={`${featureIndex}-${mediaIndex}`}
-                  item={selectedMedia}
-                  poster={poster}
-                />
-              ) : poster ? (
-                <img
-                  src={poster}
-                  alt={getMedia(project.heroImage)?.alt ?? project.title}
-                  className="project-view__media-image"
-                />
-              ) : (
-                <div className="project-view__media-empty">{project.title}</div>
+              </div>
+
+              {selectedMedia?.caption && (
+                <p className="project-view__caption">{selectedMedia.caption}</p>
+              )}
+
+              {gallery.length > 1 && (
+                <div className="project-view__gallery-controls">
+                  <button type="button" onClick={() => changeMedia(-1)} aria-label="Previous media">
+                    <ChevronLeft size={20} />
+                  </button>
+
+                  <div className="project-view__thumbnails">
+                    {gallery.map((item, index) => {
+                      const thumbnail =
+                        getURL(item.thumbnail) ??
+                        (item.type === 'image' ? getURL(item.asset) : null) ??
+                        poster
+
+                      return (
+                        <button
+                          type="button"
+                          key={item.id ?? index}
+                          className={index === mediaIndex ? 'is-active' : ''}
+                          onClick={() => setMediaIndex(index)}
+                          aria-label={`Show media ${index + 1}`}
+                        >
+                          {thumbnail ? <img src={thumbnail} alt="" /> : <span>{index + 1}</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <button type="button" onClick={() => changeMedia(1)} aria-label="Next media">
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
               )}
             </div>
 
-            {selectedMedia?.caption && (
-              <p className="project-view__caption">{selectedMedia.caption}</p>
-            )}
-
-            {gallery.length > 1 && (
-              <div className="project-view__gallery-controls">
-                <button type="button" onClick={() => changeMedia(-1)} aria-label="Previous media">
-                  <ChevronLeft size={20} />
-                </button>
-
-                <div className="project-view__thumbnails">
-                  {gallery.map((item, index) => {
-                    const thumbnail =
-                      getURL(item.thumbnail) ??
-                      (item.type === 'image' ? getURL(item.asset) : null) ??
-                      poster
-
-                    return (
-                      <button
-                        type="button"
-                        key={item.id ?? index}
-                        className={index === mediaIndex ? 'is-active' : ''}
-                        onClick={() => setMediaIndex(index)}
-                        aria-label={`Show media ${index + 1}`}
-                      >
-                        {thumbnail ? <img src={thumbnail} alt="" /> : <span>{index + 1}</span>}
-                      </button>
-                    )
-                  })}
-                </div>
-
-                <button type="button" onClick={() => changeMedia(1)} aria-label="Next media">
-                  <ChevronRight size={20} />
-                </button>
+            <aside className="project-view__details">
+              <div className="project-view__details-heading">
+                <h2>{selectedFeature?.title ?? 'Project Overview'}</h2>
               </div>
-            )}
-          </div>
 
-          <aside className="project-view__details">
-            <div className="project-view__details-heading">
-              <h2>{selectedFeature?.title ?? 'Project Overview'}</h2>
-            </div>
-
-            {selectedFeature ? (
-              <>
-                <div
-                  className="project-view__details-tabs"
-                  role="group"
-                  aria-label="Feature information"
-                >
-                  <button
-                    type="button"
-                    className={detailsTab === 'details' ? 'is-active' : ''}
-                    onClick={() => setDetailsTab('details')}
-                    aria-pressed={detailsTab === 'details'}
+              {selectedFeature ? (
+                <>
+                  <div
+                    className="project-view__details-tabs"
+                    role="group"
+                    aria-label="Feature information"
                   >
-                    Details
-                  </button>
-
-                  <button
-                    type="button"
-                    className={detailsTab === 'highlights' ? 'is-active' : ''}
-                    onClick={() => setDetailsTab('highlights')}
-                    aria-pressed={detailsTab === 'highlights'}
-                  >
-                    Highlights
-                  </button>
-                </div>
-
-                <div className="project-view__details-content">
-                  {detailsTab === 'details' ? (
-                    <p className="project-view__description">{selectedFeature.description}</p>
-                  ) : (
-                    <ul className="project-view__bullets">
-                      {(selectedFeature.bullets ?? []).map((bullet, index) => (
-                        <li key={bullet.id ?? index}>
-                          <Check size={17} aria-hidden="true" />
-                          <span>{bullet.text}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <div
-                  className="project-view__details-tabs project-view__details-tabs--overview"
-                  role="group"
-                  aria-label="Project information"
-                >
-                  {overviewTabs.map((tab) => (
                     <button
-                      key={tab.id}
                       type="button"
-                      className={overviewTab === tab.id ? 'is-active' : ''}
-                      onClick={() => setOverviewTab(tab.id)}
-                      aria-pressed={overviewTab === tab.id}
+                      className={detailsTab === 'details' ? 'is-active' : ''}
+                      onClick={() => setDetailsTab('details')}
+                      aria-pressed={detailsTab === 'details'}
                     >
-                      {tab.label}
+                      Details
                     </button>
-                  ))}
-                </div>
 
-                <div className="project-view__details-content">
-                  {activeOverview?.content ? (
-                    <div className="project-view__richtext">
-                      <RichText data={activeOverview.content} />
-                    </div>
-                  ) : (
-                    <p className="project-view__empty">More about this project coming soon.</p>
-                  )}
-                </div>
-              </>
-            )}
-          </aside>
+                    <button
+                      type="button"
+                      className={detailsTab === 'highlights' ? 'is-active' : ''}
+                      onClick={() => setDetailsTab('highlights')}
+                      aria-pressed={detailsTab === 'highlights'}
+                    >
+                      Highlights
+                    </button>
+                  </div>
+
+                  <div className="project-view__details-content">
+                    {detailsTab === 'details' ? (
+                      <p className="project-view__description">{selectedFeature.description}</p>
+                    ) : (
+                      <ul className="project-view__bullets">
+                        {(selectedFeature.bullets ?? []).map((bullet, index) => (
+                          <li key={bullet.id ?? index}>
+                            <Check size={17} aria-hidden="true" />
+                            <span>{bullet.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div
+                    className="project-view__details-tabs project-view__details-tabs--overview"
+                    role="group"
+                    aria-label="Project information"
+                  >
+                    {overviewTabs.map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        className={overviewTab === tab.id ? 'is-active' : ''}
+                        onClick={() => setOverviewTab(tab.id)}
+                        aria-pressed={overviewTab === tab.id}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="project-view__details-content">
+                    {activeOverview?.content ? (
+                      <div className="project-view__richtext">
+                        <RichText data={activeOverview.content} />
+                      </div>
+                    ) : (
+                      <p className="project-view__empty">More about this project coming soon.</p>
+                    )}
+                  </div>
+                </>
+              )}
+            </aside>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </>
   )
 }

@@ -4,7 +4,7 @@ import './styles.scss'
 import { Header } from '@/components/Header/Header'
 
 export const metadata = {
-  title: 'Caulm Solutions | Ideas Start Here',
+  title: 'Caulm Solutions',
   description:
     'Creative development, interactive experiences, and custom software. From ambitious ideas to thoughtful digital products.',
 }

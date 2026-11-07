@@ -7,6 +7,7 @@ import { HomeIntro } from '@/components/HomeIntro/HomeIntro'
 import { ParallaxScene } from '@/components/ParallaxScene/ParallaxScene'
 import { WorkCarousel } from '@/components/WorkCarousel/WorkCarousel'
 import { ContactForm } from '@/components/ContactForm/ContactForm'
+import { Footer } from '@/components/Footer/Footer'
 
 export default async function HomePage() {
   const payload = await getPayload({
@@ -64,19 +65,20 @@ export default async function HomePage() {
             </div>
           </section>
 
-          <section id="sketchbook" className="page__sketchbook">
-            <div className="container scene-floating-content">{/* Sketchbook */}</div>
+          {/* <section id="sketchbook" className="page__sketchbook">
+            <div className="container scene-floating-content">{/* Sketchbook * /}</div>
           </section>
 
           <section id="experience" className="home-page__experience">
-            <div className="container scene-floating-content">{/* Experience */}</div>
-          </section>
+            <div className="container scene-floating-content">{/* Experience * /}</div>
+          </section> */}
 
           <section id="contact" className="home-page__contact">
             <ContactForm />
           </section>
         </div>
       </div>
+      <Footer />
     </>
   )
 }

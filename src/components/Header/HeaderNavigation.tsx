@@ -8,11 +8,27 @@ import { Menu, X } from 'lucide-react'
 
 const navigation = [
   { label: 'Work', sectionId: 'work' },
-  { label: 'Sketchbook', sectionId: 'sketchbook' },
+  // { label: 'Sketchbook', sectionId: 'sketchbook' },
   { label: 'Contact', sectionId: 'contact' },
 ]
 
 export function HeaderNavigation() {
+  const [introComplete, setIntroComplete] = useState(false)
+
+  useEffect(() => {
+    const checkIntro = () => {
+      setIntroComplete(sessionStorage.getItem('caulmzone-intro-seen') === 'true')
+    }
+
+    checkIntro()
+
+    window.addEventListener('caulmzone:intro-complete', checkIntro)
+
+    return () => {
+      window.removeEventListener('caulmzone:intro-complete', checkIntro)
+    }
+  }, [])
+
   const pathname = usePathname()
   const isHome = pathname === '/'
 
@@ -90,6 +106,7 @@ export function HeaderNavigation() {
     <header
       className={[
         'site-header',
+        !introComplete ? 'site-header--hidden' : '',
         hasSurface ? 'site-header--solid' : 'site-header--transparent',
         menuOpen ? 'site-header--menu-open' : '',
       ]

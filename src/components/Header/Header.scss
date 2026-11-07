@@ -12,6 +12,12 @@
     border-color 250ms ease,
     box-shadow 250ms ease;
 
+  &--hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   &--transparent {
     background: transparent;
     border-bottom: 1px solid transparent;

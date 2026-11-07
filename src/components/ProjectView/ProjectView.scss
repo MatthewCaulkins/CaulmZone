@@ -53,13 +53,29 @@
     }
   }
 
-  &__eyebrow {
-    margin: 0;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--theme-primary-light);
+  &__header-link {
+    margin: 1.25rem 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--color-link);
+      text-decoration: none;
+      transition: color 180ms ease;
+
+      &:hover {
+        color: var(--color-link-hover);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-link);
+        outline-offset: 4px;
+        border-radius: 3px;
+      }
+    }
   }
 
   &__header {
@@ -91,6 +107,7 @@
 
   &__features {
     display: flex;
+    flex-wrap: balance;
     gap: 0.5rem;
     overflow-x: auto;
     padding-bottom: 1rem;
@@ -238,157 +255,6 @@
     }
   }
 
-  &__details {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-  }
-
-  &__details-heading h2 {
-    margin: 0.65rem 0 1.5rem;
-    font-size: clamp(1.8rem, 2.5vw, 2.8rem);
-    line-height: 1.1;
-  }
-
-  &__description,
-  &__overview-intro {
-    font-size: 0.95rem;
-    line-height: 1.8;
-    color: rgba(248, 248, 255, 0.78);
-    white-space: pre-line;
-  }
-
-  &__overview-hint {
-    color: var(--theme-primary-light);
-    font-style: italic;
-  }
-
-  &__bullets {
-    display: grid;
-    gap: 1.1rem;
-    padding: 0;
-    margin: 1.75rem 0;
-    list-style: none;
-
-    li {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.8rem;
-      font-size: 0.9rem;
-      line-height: 1.6;
-    }
-
-    svg {
-      flex-shrink: 0;
-      margin-top: 0.25rem;
-      color: var(--theme-primary-light);
-    }
-  }
-
-  &__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-
-    span {
-      padding: 0.4rem 0.7rem;
-      border: 1px solid rgba(173, 162, 230, 0.25);
-      border-radius: 0.3rem;
-      background: rgba(173, 162, 230, 0.08);
-      color: rgba(248, 248, 255, 0.8);
-      font-size: 0.72rem;
-    }
-  }
-
-  &__details > &__tags {
-    margin-top: auto;
-    padding-top: 2rem;
-  }
-
-  &__footer {
-    display: flex;
-    gap: 3rem;
-    padding-block: 2rem;
-
-    .project-view__eyebrow {
-      margin-bottom: 0.8rem;
-    }
-  }
-
-  @media (max-width: 1000px) {
-    &__stage {
-      grid-template-columns: 1fr;
-    }
-
-    &__header {
-      align-items: flex-start;
-    }
-  }
-
-  @media (max-width: 650px) {
-    &__header {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    &__header-meta {
-      align-items: flex-start;
-    }
-
-    &__topbar {
-      flex-wrap: wrap;
-    }
-
-    &__screen {
-      aspect-ratio: 4 / 3;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      transition: none !important;
-      animation: none !important;
-    }
-  }
-}
-
-.project-view {
-  // Header hierarchy
-  &__role {
-    margin: 0.35rem 0 1.25rem;
-    font-size: clamp(1rem, 1.5vw, 1.3rem);
-    font-weight: 400;
-    color: var(--theme-text);
-    opacity: 0.78;
-  }
-
-  &__header-link {
-    margin: 1.25rem 0;
-    font-size: 0.95rem;
-    font-weight: 500;
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      color: var(--color-link);
-      text-decoration: none;
-      transition: color 180ms ease;
-
-      &:hover {
-        color: var(--color-link-hover);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--color-link);
-        outline-offset: 4px;
-        border-radius: 3px;
-      }
-    }
-  }
-
   // Services: noninteractive rounded-square pills
   &__services {
     display: flex;
@@ -525,6 +391,262 @@
       &:hover {
         color: var(--color-link-hover);
       }
+    }
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  &__details-heading h2 {
+    margin: 0.65rem 0 1.5rem;
+    font-size: clamp(1.8rem, 2.5vw, 2.8rem);
+    line-height: 1.1;
+  }
+
+  &__description,
+  &__overview-intro {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(248, 248, 255, 0.78);
+    white-space: pre-line;
+  }
+
+  &__overview-hint {
+    color: var(--theme-primary-light);
+    font-style: italic;
+  }
+
+  &__bullets {
+    display: grid;
+    gap: 1.1rem;
+    padding: 0;
+    margin: 1.75rem 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 0.25rem;
+      color: var(--theme-primary-light);
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+
+    span {
+      padding: 0.4rem 0.7rem;
+      border: 1px solid rgba(173, 162, 230, 0.25);
+      border-radius: 0.3rem;
+      background: rgba(173, 162, 230, 0.08);
+      color: rgba(248, 248, 255, 0.8);
+      font-size: 0.72rem;
+    }
+  }
+
+  &__details > &__tags {
+    margin-top: auto;
+    padding-top: 2rem;
+  }
+
+  &__footer {
+    display: flex;
+    gap: 3rem;
+    padding-block: 2rem;
+
+    .project-view__eyebrow {
+      margin-bottom: 0.8rem;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    &__stage {
+      grid-template-columns: 1fr;
+    }
+
+    &__header {
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 650px) {
+    padding: 1.5rem 1rem 3rem;
+
+    &__container {
+      width: 100%;
+      min-width: 0;
+      margin-top: 4rem;
+    }
+
+    // Header and project identity
+    &__topbar {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0;
+    }
+
+    &__header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+
+      h1 {
+        margin: 0.5rem 0 0.75rem;
+        font-size: clamp(2rem, 8vw, 3rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        overflow-wrap: break-word;
+      }
+    }
+
+    &__role {
+      line-height: 1.45;
+      margin: 0.35rem 0 1.25rem;
+      font-size: clamp(1rem, 1.5vw, 1.3rem);
+      font-weight: 400;
+      color: var(--theme-text);
+      opacity: 0.78;
+    }
+
+    &__excerpt {
+      max-width: 100%;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    &__header-meta {
+      align-items: flex-start;
+      font-size: 0.8rem;
+    }
+
+    &__header-link {
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      overflow-wrap: anywhere;
+    }
+
+    // Gallery and content panels
+    &__stage {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    &__visual {
+      padding: 0.5rem;
+      border-radius: 0.75rem;
+    }
+
+    &__screen {
+      aspect-ratio: 4 / 3;
+      border-radius: 0.5rem;
+    }
+
+    &__details {
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+    }
+
+    &__details-heading h2 {
+      margin: 0.5rem 0 1rem;
+      font-size: 1.65rem;
+      line-height: 1.2;
+    }
+
+    &__description,
+    &__overview-intro,
+    &__richtext {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    // Navigation tabs and services
+    &__features {
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+
+      button {
+        padding: 0.65rem 0.85rem;
+        font-size: 0.78rem;
+      }
+    }
+
+    &__details-tabs {
+      gap: 0.4rem;
+      margin: 1rem 0;
+
+      // button {
+      //   padding: 0.55rem 0.7rem;
+      //   font-size: 0.75rem;
+      // }
+    }
+
+    &__services {
+      gap: 0.45rem;
+
+      .service-icon {
+        gap: 0.4rem;
+        padding: 0.5rem 0.65rem;
+        font-size: 0.6rem;
+      }
+    }
+
+    &__technologies {
+      gap: 0.85rem;
+    }
+
+    &__overview-technologies {
+      padding: 0.85rem 0.25rem;
+    }
+
+    // Gallery controls and thumbnails
+    &__gallery-controls {
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    &__thumbnails {
+      gap: 0.4rem;
+
+      button {
+        width: 4rem;
+        height: 2.75rem;
+      }
+    }
+
+    &__caption {
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+
+    // Footer
+    &__footer {
+      flex-direction: column;
+      gap: 1.5rem;
+      padding-block: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
     }
   }
 }

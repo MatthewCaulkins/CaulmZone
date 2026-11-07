@@ -1,0 +1,94 @@
+.parallax-scene {
+  // Updated directly on the scene element by Terrain.tsx.
+  --terrain-scale: 1;
+  --terrain-bottom-factor: 1;
+
+  // Existing scene positions
+  --scene-mountains-far-bottom: 113svh;
+  --scene-mountains-mid-bottom: 100svh;
+  --scene-hills-bottom: 65svh;
+  --scene-trees-bottom: 15svh;
+  --scene-lake-bottom: 17svh;
+
+  // Existing vertical corrections
+  --mountains-far-correction: 0.1875;
+  --mountains-mid-correction: 0.1875;
+  --hills-correction: 0.1836;
+  --trees-correction: 0.125;
+  --lake-correction: 0.372;
+
+  &__layer {
+    position: absolute;
+    display: block;
+    height: auto;
+    max-width: none;
+    user-select: none;
+    will-change: transform;
+
+    transform: translateX(var(--layer-x, 0px))
+      translateY(calc(var(--scene-scroll) * var(--layer-speed)));
+  }
+
+  &__mountains-far,
+  &__mountains-mid,
+  &__hills {
+    width: calc(100% * var(--terrain-scale));
+    left: calc((100% - 100% * var(--terrain-scale)) / 2);
+    top: auto;
+  }
+
+  &__mountains-far {
+    z-index: 4;
+
+    bottom: calc(
+      var(--scene-mountains-far-bottom) + (100vw - 100svh) * var(--mountains-far-correction) *
+        var(--terrain-bottom-factor)
+    );
+  }
+
+  &__mountains-mid {
+    z-index: 5;
+
+    bottom: calc(
+      var(--scene-mountains-mid-bottom) + (100vw - 100svh) * var(--mountains-mid-correction) *
+        var(--terrain-bottom-factor)
+    );
+  }
+
+  &__hills {
+    z-index: 6;
+
+    bottom: calc(
+      var(--scene-hills-bottom) + (100vw - 100svh) * var(--hills-correction) *
+        var(--terrain-bottom-factor)
+    );
+  }
+
+  &__trees {
+    z-index: 8;
+    width: calc(100% * var(--terrain-scale) * var(--trees-scale, 1));
+    left: calc((100% - 100% * var(--terrain-scale) * var(--trees-scale, 1)) / 2);
+
+    bottom: calc(
+      var(--scene-trees-bottom) + (100vw - 100svh) * var(--trees-correction) *
+        var(--terrain-bottom-factor)
+    );
+  }
+
+  &__lake {
+    z-index: 7;
+    width: calc(100% * var(--terrain-scale) * var(--lake-scale, 1));
+    left: calc((100% - 100% * var(--terrain-scale) * var(--lake-scale, 1)) / 2);
+
+    bottom: calc(
+      var(--scene-lake-bottom) + (100vw - 100svh) * var(--lake-correction) *
+        var(--terrain-bottom-factor)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-scene__layer {
+    transform: none;
+  }
+}
