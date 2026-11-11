@@ -2,9 +2,16 @@ export type SkyMood = 'quiet' | 'stirring' | 'event'
 
 export type SkyEvent =
   | { type: 'shooting-star'; count: number }
+  | { type: 'meteor-storm'; count: number; intensity: number; duration: number }
   | { type: 'nebula-pulse'; intensity: number; duration: number }
-  | { type: 'spiral'; intensity: number; duration: number }
+  // | { type: 'spiral'; intensity: number; duration: number }
   | { type: 'comet'; intensity: number; duration: number }
+
+export type SkyAtmosphere = {
+  auroraIntensity: number
+  cloudDensity: number
+  windSpeed: number
+}
 
 type SkyEventType = SkyEvent['type']
 type SkyListener = (event: SkyEvent) => void
@@ -14,10 +21,11 @@ const random = (min: number, max: number) => min + Math.random() * (max - min)
 const choose = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]
 
 const COOLDOWNS: Record<SkyEventType, number> = {
-  'shooting-star': 3500,
-  'nebula-pulse': 5000,
-  spiral: 12000,
-  comet: 14000,
+  'shooting-star': 1500,
+  'meteor-storm': 10000,
+  'nebula-pulse': 15000,
+  // spiral: 4000,
+  comet: 6000,
 }
 
 const MAX_CONCURRENT = 3
@@ -63,6 +71,8 @@ export class SkyDirector {
     switch (event.type) {
       case 'shooting-star':
         return 2500
+      case 'meteor-storm':
+        return event.duration + 1500
       case 'comet':
         return event.duration * 1.5
       default:
@@ -70,7 +80,7 @@ export class SkyDirector {
     }
   }
 
-  private emit(event: SkyEvent) {
+  private emit(event: SkyEvent, bypassCooldown = false) {
     if (!this.running || this.suspended || document.hidden) return
 
     const now = performance.now()
@@ -83,7 +93,7 @@ export class SkyDirector {
     if (now < activeUntil) return
 
     // Prevent the same effect from firing too frequently.
-    if (now - last < COOLDOWNS[type]) return
+    if (!bypassCooldown && now - last < COOLDOWNS[type]) return
 
     // Limit the number of distinct effects playing simultaneously.
     const activeCount = [...this.activeUntil.values()].filter((end) => end > now).length
@@ -184,79 +194,94 @@ export class SkyDirector {
         this.emit({
           type: 'nebula-pulse',
           intensity: random(0.55, 0.75),
-          duration: random(5000, 8000),
+          duration: random(9000, 13000),
         })
       },
       random(7000, 11000),
     )
 
-    this.schedule(() => this.runStirring(), duration)
+    this.schedule(() => this.runEvent(), duration) // this.runStirring()
   }
 
-  private runStirring() {
-    this.setMood('stirring')
+  // private runStirring() {
+  //   this.setMood('stirring')
 
-    const duration = random(18000, 26000)
+  //   const duration = random(18000, 26000)
 
-    this.schedule(() => {
-      this.emit({
-        type: 'shooting-star',
-        count: 2,
-      })
-    }, 2000)
+  //   this.schedule(() => {
+  //     this.emit({
+  //       type: 'shooting-star',
+  //       count: 2,
+  //     })
+  //   }, 2000)
 
-    this.schedule(() => {
-      this.emit({
-        type: 'nebula-pulse',
-        intensity: random(0.7, 0.9),
-        duration: random(6000, 9000),
-      })
-    }, 6500)
+  //   this.schedule(
+  //     () => {
+  //       this.emit({
+  //         type: 'nebula-pulse',
+  //         intensity: random(0.7, 0.9),
+  //         duration: random(9000, 13000),
+  //       })
+  //     },
+  //     random(6500, 12000),
+  //   )
 
-    if (Math.random() < 0.45) {
-      this.schedule(() => {
-        this.emit({
-          type: 'spiral',
-          intensity: random(0.55, 0.8),
-          duration: random(5000, 7000),
-        })
-      }, 12000)
-    }
-
-    this.schedule(() => this.runEvent(), duration)
-  }
+  //   this.schedule(() => this.runEvent(), duration)
+  // }
 
   private runEvent() {
     this.setMood('event')
 
-    const eventType = choose(['comet', 'spiral'] as const)
-    const duration = random(18000, 24000)
+    const eventCount = Math.floor(random(2, 5))
+    const eventTypes = ['comet', 'meteor-storm', 'nebula-pulse'] as const
 
-    // Lead with the primary event.
+    let delay = 1000
+
+    for (let i = 0; i < eventCount; i++) {
+      const type = choose(eventTypes)
+
+      let event: SkyEvent
+
+      switch (type) {
+        case 'meteor-storm':
+          event = {
+            type,
+            count: Math.floor(random(18, 32)),
+            intensity: random(0.8, 1),
+            duration: random(6500, 9000),
+          }
+          break
+
+        case 'comet':
+          event = {
+            type,
+            intensity: random(0.85, 1),
+            duration: random(6500, 9000),
+          }
+          break
+
+        case 'nebula-pulse':
+          event = {
+            type,
+            intensity: random(0.8, 1),
+            duration: random(10000, 15000),
+          }
+          break
+      }
+
+      this.schedule(() => this.emit(event, true), delay)
+
+      // Wait for this event to finish before the next.
+      delay += this.getEventDuration(event) + random(500, 2000)
+    }
+
+    // Once the entire sequence finishes, choose the next mood.
     this.schedule(() => {
-      this.emit({
-        type: eventType,
-        intensity: random(0.85, 1),
-        duration: random(6500, 9000),
-      })
-    }, 1000)
-
-    // Secondary effects follow in sequence.
-    this.schedule(() => {
-      this.emit({
-        type: 'nebula-pulse',
-        intensity: random(0.8, 1),
-        duration: random(6000, 9000),
-      })
-    }, 5000)
-
-    this.schedule(() => {
-      this.emit({
-        type: 'shooting-star',
-        count: 3,
-      })
-    }, 11000)
-
-    this.schedule(() => this.runQuiet(), duration)
+      if (Math.random() < 0.5) {
+        this.runQuiet()
+      } else {
+        this.runEvent()
+      }
+    }, delay)
   }
 }

@@ -24,8 +24,16 @@ log "Uploaded env to SSM $ENV_PARAM"
 # --- Build + push image --------------------------------------------------
 TAG="$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- . ':!deploy' || echo -dirty)-$(date +%Y%m%d%H%M%S)"
 IMAGE="$ECR_URI:$TAG"
+# NEXT_PUBLIC_* values are baked in at build time; read them from the env file.
+env_value() {
+  grep -E "^$1=" "$LOCAL_ENV_FILE" | tail -n1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
+}
+NEXT_PUBLIC_GTM_ID="$(env_value NEXT_PUBLIC_GTM_ID)"
+[ -n "$NEXT_PUBLIC_GTM_ID" ] || log "WARNING: NEXT_PUBLIC_GTM_ID not set in $LOCAL_ENV_FILE; GTM will be disabled"
 log "Building $IMAGE"
-docker build --platform linux/amd64 -t "$IMAGE" -t "$ECR_URI:latest" .
+docker build --platform linux/amd64 \
+  --build-arg NEXT_PUBLIC_GTM_ID="$NEXT_PUBLIC_GTM_ID" \
+  -t "$IMAGE" -t "$ECR_URI:latest" .
 aws ecr get-login-password | docker login --username AWS --password-stdin "${ECR_URI%%/*}" >/dev/null
 docker push "$IMAGE" >/dev/null
 docker push "$ECR_URI:latest" >/dev/null

@@ -15,6 +15,10 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# NEXT_PUBLIC_* vars are inlined into the bundle at build time, so they must
+# be present here (runtime env from SSM is too late for them).
+ARG NEXT_PUBLIC_GTM_ID=""
+ENV NEXT_PUBLIC_GTM_ID=$NEXT_PUBLIC_GTM_ID
 # Pages render per-request, so the build never touches the database.
 RUN corepack enable pnpm && pnpm run build
 

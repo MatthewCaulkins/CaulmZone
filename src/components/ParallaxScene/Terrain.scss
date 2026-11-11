@@ -1,4 +1,37 @@
 .parallax-scene {
+  // Clouds
+  &__clouds {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  &__cloud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: auto;
+    max-width: none;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+  }
+
+  &__clouds--far {
+    z-index: 9;
+  }
+
+  &__clouds--mid {
+    z-index: 11;
+  }
+
+  &__clouds--close {
+    z-index: 13;
+  }
+
   // Updated directly on the scene element by Terrain.tsx.
   --terrain-scale: 1;
   --terrain-bottom-factor: 1;
@@ -38,7 +71,7 @@
   }
 
   &__mountains-far {
-    z-index: 4;
+    z-index: 10;
 
     bottom: calc(
       var(--scene-mountains-far-bottom) + (100vw - 100svh) * var(--mountains-far-correction) *
@@ -47,7 +80,7 @@
   }
 
   &__mountains-mid {
-    z-index: 5;
+    z-index: 12;
 
     bottom: calc(
       var(--scene-mountains-mid-bottom) + (100vw - 100svh) * var(--mountains-mid-correction) *
@@ -56,7 +89,7 @@
   }
 
   &__hills {
-    z-index: 6;
+    z-index: 14;
 
     bottom: calc(
       var(--scene-hills-bottom) + (100vw - 100svh) * var(--hills-correction) *
@@ -64,24 +97,24 @@
     );
   }
 
-  &__trees {
-    z-index: 8;
-    width: calc(100% * var(--terrain-scale) * var(--trees-scale, 1));
-    left: calc((100% - 100% * var(--terrain-scale) * var(--trees-scale, 1)) / 2);
-
-    bottom: calc(
-      var(--scene-trees-bottom) + (100vw - 100svh) * var(--trees-correction) *
-        var(--terrain-bottom-factor)
-    );
-  }
-
   &__lake {
-    z-index: 7;
+    z-index: 15;
     width: calc(100% * var(--terrain-scale) * var(--lake-scale, 1));
     left: calc((100% - 100% * var(--terrain-scale) * var(--lake-scale, 1)) / 2);
 
     bottom: calc(
       var(--scene-lake-bottom) + (100vw - 100svh) * var(--lake-correction) *
+        var(--terrain-bottom-factor)
+    );
+  }
+
+  &__trees {
+    z-index: 16;
+    width: calc(100% * var(--terrain-scale) * var(--trees-scale, 1));
+    left: calc((100% - 100% * var(--terrain-scale) * var(--trees-scale, 1)) / 2);
+
+    bottom: calc(
+      var(--scene-trees-bottom) + (100vw - 100svh) * var(--trees-correction) *
         var(--terrain-bottom-factor)
     );
   }

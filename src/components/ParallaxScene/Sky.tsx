@@ -5,9 +5,11 @@ import { useMemo, useEffect, CSSProperties } from 'react'
 import './Sky.scss'
 
 import { SkyDirector } from './SkyDirector'
+import { AmbientStars } from './AmbientStars'
 import { ShootingStars } from './ShootingStars'
 import { NebulaPulse } from './NebulaPulse'
-import { SpiralStars } from './SpiralStars'
+// import { SpiralStars } from './SpiralStars'
+import { MeteorStorms } from './MeteorStorm'
 import { Comets } from './Comets'
 import { Aurora } from './Aurora'
 
@@ -75,6 +77,10 @@ export function Sky() {
     }
   }, [director])
 
+  const ambientStars = useMemo(() => stars.filter((star) => !star.flare), [stars])
+
+  const flareStars = useMemo(() => stars.filter((star) => star.flare), [stars])
+
   return (
     <>
       <div className="parallax-scene__sky" />
@@ -82,12 +88,12 @@ export function Sky() {
       <NebulaPulse director={director} />
 
       <div className="parallax-scene__stars">
-        {stars.map((star) => (
+        <AmbientStars stars={ambientStars} brightness={1} />
+
+        {flareStars.map((star) => (
           <span
             key={star.id}
-            className={['parallax-scene__star', star.flare && 'parallax-scene__star--flare']
-              .filter(Boolean)
-              .join(' ')}
+            className="parallax-scene__star parallax-scene__star--flare"
             style={
               {
                 '--x': `${star.x}%`,
@@ -97,6 +103,18 @@ export function Sky() {
                 '--duration': `${star.duration}s`,
                 '--delay': `${star.delay}s`,
                 '--rotation': `${star.rotation}deg`,
+                color:
+                  (star.id + 1) % 29 === 0
+                    ? '#ffc4e9'
+                    : (star.id + 1) % 23 === 0
+                      ? '#b7ffd9'
+                      : (star.id + 1) % 19 === 0
+                        ? '#ffe6ca'
+                        : (star.id + 1) % 11 === 0
+                          ? '#a7dcff'
+                          : (star.id + 1) % 7 === 0
+                            ? '#d2baff'
+                            : '#ffffff',
               } as CSSProperties
             }
           />
@@ -104,7 +122,8 @@ export function Sky() {
       </div>
 
       <ShootingStars director={director} />
-      <SpiralStars director={director} />
+      <MeteorStorms director={director} />
+      {/* <SpiralStars director={director} /> */}
       <Comets director={director} />
 
       <div className="parallax-scene__moon-position">

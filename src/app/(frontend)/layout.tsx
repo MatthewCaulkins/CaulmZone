@@ -2,6 +2,7 @@ import React from 'react'
 import './styles.scss'
 
 import { Header } from '@/components/Header/Header'
+import { GoogleTagManager } from '@next/third-parties/google'
 
 export const metadata = {
   metadataBase: new URL('https://caulm.zone'),
@@ -31,6 +32,7 @@ export const metadata = {
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID
 
   return (
     <html lang="en">
@@ -38,6 +40,8 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <Header />
 
         <main>{children}</main>
+
+        {gtmId && <GoogleTagManager gtmId={gtmId} />}
       </body>
     </html>
   )

@@ -6,6 +6,8 @@ import type { CSSProperties, RefObject } from 'react'
 import './Terrain.scss'
 import { calculateTerrainLayout } from '@/lib/terrainScale'
 
+import { CloudLayer } from './CloudLayer'
+
 type SceneLayer = {
   id: string
   src: string
@@ -56,6 +58,10 @@ export function Terrain({ sceneRef }: { sceneRef: RefObject<HTMLDivElement | nul
           }
         />
       ))}
+
+      <CloudLayer depth="far" />
+      <CloudLayer depth="mid" />
+      <CloudLayer depth="close" />
     </>
   )
 }
