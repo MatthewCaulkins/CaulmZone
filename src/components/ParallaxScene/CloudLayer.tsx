@@ -79,6 +79,14 @@ const CONFIG: Record<CloudDepth, LayerConfig> = {
   },
 }
 
+const MOBILE_BREAKPOINT = 768
+
+const MOBILE_MAX_ACTIVE: Record<CloudDepth, number> = {
+  far: 7,
+  mid: 6,
+  close: 3,
+}
+
 const random = (min: number, max: number) => min + Math.random() * (max - min)
 
 const choose = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)]
@@ -98,6 +106,11 @@ export function CloudLayer({ depth }: { depth: CloudDepth }) {
     let lastTime = performance.now()
     let nextSpawn = lastTime + random(1000, 4000)
     let timer: ReturnType<typeof setInterval> | undefined
+
+    const getMaxActive = () =>
+      window.innerWidth < MOBILE_BREAKPOINT ? MOBILE_MAX_ACTIVE[depth] : config.maxActive
+
+    let maxActive = getMaxActive()
 
     // Preload the textures.
     for (const src of config.assets) {
@@ -131,12 +144,14 @@ export function CloudLayer({ depth }: { depth: CloudDepth }) {
     const spawn = (initial = false) => {
       const active = clouds.filter((cloud) => cloud.awake)
 
-      if (active.length >= config.maxActive) return
+      if (active.length >= maxActive) return
 
       const cloud = clouds.find((cloud) => !cloud.awake)
       if (!cloud) return
 
-      cloud.width = random(...config.width)
+      const scale = window.innerWidth < MOBILE_BREAKPOINT ? 0.7 : 1
+
+      cloud.width = random(...config.width) * scale
       cloud.speed = random(...config.speed)
       cloud.opacity = random(...config.opacity)
 
@@ -155,7 +170,7 @@ export function CloudLayer({ depth }: { depth: CloudDepth }) {
     }
 
     // Populate the sky on first load.
-    for (let i = 0; i < Math.floor(config.maxActive * 0.75); i++) {
+    for (let i = 0; i < Math.floor(maxActive * 0.75); i++) {
       spawn(true)
     }
 
@@ -191,16 +206,45 @@ export function CloudLayer({ depth }: { depth: CloudDepth }) {
     const resize = () => {
       width = container.clientWidth
       height = container.clientHeight
+
+      const newMaxActive = getMaxActive()
+
+      if (newMaxActive === maxActive) return
+
+      maxActive = newMaxActive
+
+      const active = clouds.filter((cloud) => cloud.awake)
+      const excess = active.length - maxActive
+
+      if (excess > 0) {
+        // Remove excess clouds when switching to mobile.
+        for (let i = 0; i < excess; i++) {
+          const cloud = active[i]
+
+          cloud.awake = false
+          cloud.element.style.visibility = 'hidden'
+        }
+      } else {
+        // Add clouds when switching back to desktop.
+        const needed = Math.floor(maxActive * 0.75) - active.length
+
+        for (let i = 0; i < needed; i++) {
+          spawn(true)
+        }
+      }
     }
 
     const observer = new ResizeObserver(resize)
     observer.observe(container)
+
+    window.addEventListener('resize', resize)
 
     timer = setInterval(update, 50)
 
     return () => {
       if (timer) clearInterval(timer)
       observer.disconnect()
+      window.removeEventListener('resize', resize)
 
       for (const cloud of clouds) {
         cloud.element.remove()

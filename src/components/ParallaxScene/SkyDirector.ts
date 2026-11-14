@@ -4,7 +4,8 @@ export type SkyEvent =
   | { type: 'shooting-star'; count: number }
   | { type: 'meteor-storm'; count: number; intensity: number; duration: number }
   | { type: 'nebula-pulse'; intensity: number; duration: number }
-  // | { type: 'spiral'; intensity: number; duration: number }
+  // Kept in the union so SpiralStars.tsx still type-checks while it's disabled.
+  | { type: 'spiral'; intensity: number; duration: number }
   | { type: 'comet'; intensity: number; duration: number }
 
 export type SkyAtmosphere = {
@@ -24,7 +25,7 @@ const COOLDOWNS: Record<SkyEventType, number> = {
   'shooting-star': 1500,
   'meteor-storm': 10000,
   'nebula-pulse': 15000,
-  // spiral: 4000,
+  spiral: 4000, // unused while spiral is disabled; required by the Record type
   comet: 6000,
 }
 
