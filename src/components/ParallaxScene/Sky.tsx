@@ -130,9 +130,9 @@ export function Sky() {
       </div>
 
       <ShootingStars director={director} />
-      {/* <MeteorStorms director={director} graphics={graphics} />
+      <MeteorStorms director={director} graphics={graphics} />
       {/* <SpiralStars director={director} /> */}
-      {/* <Comets director={director} /> */}
+      <Comets director={director} />
 
       <div className="parallax-scene__moon-position">
         <div className="parallax-scene__moon-halo" />
