@@ -139,7 +139,7 @@ export function Sky() {
         <img className="parallax-scene__moon" src="/scene/moon.png" alt="" draggable={false} />
       </div>
 
-      {/* <Aurora graphics={graphics} /> */}
+      <Aurora graphics={graphics} />
     </>
   )
 }
