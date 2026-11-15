@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import './Aurora.scss'
+import type { GraphicsQuality } from './GraphicsQuality'
 
 type Ribbon = {
   y: number
@@ -33,9 +34,6 @@ const RIBBONS: Ribbon[] = [
     width: 1.2,
   },
 ]
-
-const FPS = 20
-const FRAME_INTERVAL = 1000 / FPS
 
 const FILAMENT_SPACING = 6
 const FILAMENT_WIDTH = 32
@@ -91,7 +89,13 @@ function createFilamentTexture(color: string): HTMLCanvasElement {
   return canvas
 }
 
-export function Aurora({ enabled = true }: { enabled?: boolean }) {
+export function Aurora({
+  enabled = true,
+  graphics,
+}: {
+  enabled?: boolean
+  graphics: GraphicsQuality
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -108,6 +112,7 @@ export function Aurora({ enabled = true }: { enabled?: boolean }) {
     let height = 0
     let frame = 0
     let lastDraw = 0
+    let settings = graphics.settings
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
@@ -115,11 +120,12 @@ export function Aurora({ enabled = true }: { enabled?: boolean }) {
       width = rect.width
       height = rect.height
 
-      // Aurora is intentionally soft. Full DPR is unnecessary.
-      canvas.width = Math.round(width)
-      canvas.height = Math.round(height)
+      const scale = Math.min(settings.auroraResolution, settings.auroraDpr)
 
-      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      canvas.width = Math.max(1, Math.round(width * scale))
+      canvas.height = Math.max(1, Math.round(height * scale))
+
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
 
       lastDraw = 0
       render(performance.now())
@@ -229,7 +235,9 @@ export function Aurora({ enabled = true }: { enabled?: boolean }) {
 
       if (document.hidden || reducedMotion.matches) return
 
-      if (now - lastDraw < FRAME_INTERVAL) return
+      const interval = 1000 / settings.auroraFps
+
+      if (now - lastDraw < interval) return
 
       lastDraw = now
       render(now)
@@ -245,6 +253,13 @@ export function Aurora({ enabled = true }: { enabled?: boolean }) {
     document.addEventListener('visibilitychange', handleVisibility)
     reducedMotion.addEventListener('change', resize)
 
+    const unsubscribe = graphics.subscribe((next) => {
+      if (settings === next) return
+
+      settings = next
+      resize()
+    })
+
     resize()
 
     if (!reducedMotion.matches) {
@@ -254,10 +269,11 @@ export function Aurora({ enabled = true }: { enabled?: boolean }) {
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
+      unsubscribe()
       document.removeEventListener('visibilitychange', handleVisibility)
       reducedMotion.removeEventListener('change', resize)
     }
-  }, [enabled])
+  }, [enabled, graphics])
 
   return <canvas ref={canvasRef} className="parallax-scene__aurora" aria-hidden="true" />
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { SkyDirector } from './SkyDirector'
+import type { GraphicsQuality } from './GraphicsQuality'
 
 type Point = { x: number; y: number }
 
@@ -66,7 +67,13 @@ function meteorTangent(m: Meteor, t: number): Point {
   return { x: dx / length, y: dy / length }
 }
 
-export function MeteorStorms({ director }: { director: SkyDirector }) {
+export function MeteorStorms({
+  director,
+  graphics,
+}: {
+  director: SkyDirector
+  graphics: GraphicsQuality
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -83,10 +90,11 @@ export function MeteorStorms({ director }: { director: SkyDirector }) {
     let embers: Ember[] = []
     let scheduled: ReturnType<typeof setTimeout>[] = []
     let running = false
+    let settings = graphics.settings
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25, settings.meteorDpr)
 
       width = rect.width
       height = rect.height
@@ -146,7 +154,7 @@ export function MeteorStorms({ director }: { director: SkyDirector }) {
         gradient.addColorStop(1, '#fff4d9')
 
         // Draw individual sections so the trail tapers toward the tail.
-        const segments = 8
+        const segments = settings.meteorSegments
 
         ctx.lineCap = 'round'
         ctx.lineJoin = 'round'
@@ -212,7 +220,8 @@ export function MeteorStorms({ director }: { director: SkyDirector }) {
 
         // Small fragments shed behind the head.
 
-        const emissionCount = Math.random() < 0.4 ? 2 : 1
+        const emissionCount =
+          Math.random() < settings.meteorDebris ? (Math.random() < 0.4 ? 2 : 1) : 0
 
         for (let i = 0; i < emissionCount && embers.length < 250; i++) {
           const backward = random(2, 22)
@@ -282,7 +291,7 @@ export function MeteorStorms({ director }: { director: SkyDirector }) {
       clearStorm()
 
       //   const intensity = Math.max(0, Math.min(1, event.intensity))
-      const count = Math.max(1, Math.floor(event.count))
+      const count = Math.max(1, Math.floor(event.count * settings.meteorCount))
 
       // Shared origin and trajectory.
       //   const origin = {
@@ -359,6 +368,13 @@ export function MeteorStorms({ director }: { director: SkyDirector }) {
       }
     })
 
+    const unsubscribeGraphics = graphics.subscribe((next) => {
+      if (settings === next) return
+
+      settings = next
+      resize()
+    })
+
     const handleVisibility = () => {
       if (document.hidden) clearStorm()
     }
@@ -370,10 +386,11 @@ export function MeteorStorms({ director }: { director: SkyDirector }) {
     return () => {
       clearStorm()
       unsubscribe()
+      unsubscribeGraphics()
       window.removeEventListener('resize', resize)
       document.removeEventListener('visibilitychange', handleVisibility)
     }
-  }, [director])
+  }, [director, graphics])
 
   return <canvas ref={canvasRef} className="parallax-scene__meteor-storms" aria-hidden="true" />
 }
