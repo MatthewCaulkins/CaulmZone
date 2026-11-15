@@ -59,9 +59,9 @@ export function Terrain({ sceneRef }: { sceneRef: RefObject<HTMLDivElement | nul
         />
       ))}
 
-      {/* <CloudLayer depth="far" />
+      <CloudLayer depth="far" />
       <CloudLayer depth="mid" />
-      <CloudLayer depth="close" /> */}
+      <CloudLayer depth="close" />
     </>
   )
 }
