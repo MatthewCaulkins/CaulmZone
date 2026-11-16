@@ -4,7 +4,7 @@ import { useMemo, useEffect, CSSProperties } from 'react'
 
 import './Sky.scss'
 
-import { GraphicsQuality } from './GraphicsQuality'
+import type { GraphicsQuality } from './GraphicsQuality'
 import { SkyDirector } from './SkyDirector'
 import { AmbientStars } from './AmbientStars'
 import { ShootingStars } from './ShootingStars'
@@ -66,10 +66,9 @@ function createStars(count: number): Star[] {
   })
 }
 
-export function Sky() {
+export function Sky({ graphics }: { graphics: GraphicsQuality }) {
   const stars = useMemo(() => createStars(STAR_COUNT), [])
   const director = useMemo(() => new SkyDirector(), [])
-  const graphics = useMemo(() => new GraphicsQuality(), [])
 
   useEffect(() => {
     director.start()
@@ -78,12 +77,6 @@ export function Sky() {
       director.stop()
     }
   }, [director])
-
-  useEffect(() => {
-    graphics.start()
-
-    return () => graphics.stop()
-  }, [graphics])
 
   const ambientStars = useMemo(() => stars.filter((star) => !star.flare), [stars])
 
@@ -132,7 +125,7 @@ export function Sky() {
       <ShootingStars director={director} />
       <MeteorStorms director={director} graphics={graphics} />
       {/* <SpiralStars director={director} /> */}
-      <Comets director={director} />
+      <Comets director={director} graphics={graphics} />
 
       <div className="parallax-scene__moon-position">
         <div className="parallax-scene__moon-halo" />

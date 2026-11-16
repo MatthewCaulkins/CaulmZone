@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { SkyDirector } from './SkyDirector'
+import type { GraphicsQuality } from './GraphicsQuality'
 
 type Point = { x: number; y: number }
 
@@ -32,7 +33,6 @@ type Comet = {
 const COLORS = ['#b5d8ff', '#d6b5ff', '#80e5ff', '#ffffff', '#ffc5e9']
 
 const random = (min: number, max: number) => min + Math.random() * (max - min)
-
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value))
 
 function pointOnCurve(comet: Comet, t: number): Point {
@@ -44,7 +44,13 @@ function pointOnCurve(comet: Comet, t: number): Point {
   }
 }
 
-export function Comets({ director }: { director: SkyDirector }) {
+export function Comets({
+  director,
+  graphics,
+}: {
+  director: SkyDirector
+  graphics: GraphicsQuality
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -55,72 +61,40 @@ export function Comets({ director }: { director: SkyDirector }) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const comets: Comet[] = []
 
+    let settings = graphics.settings
+
     let width = 0
     let height = 0
     let frame = 0
     let lastTime = 0
+    let running = false
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, settings.cometDpr)
 
       width = rect.width
       height = rect.height
 
-      canvas.width = Math.round(width * dpr)
-      canvas.height = Math.round(height * dpr)
+      canvas.width = Math.max(1, Math.round(width * dpr))
+      canvas.height = Math.max(1, Math.round(height * dpr))
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const unsubscribe = director.subscribe((event) => {
-      if (event.type !== 'comet') return
-      if (reducedMotion.matches || document.hidden) return
-
-      const leftToRight = Math.random() < 0.5
-      const startY = random(0.12, 0.45) * height
-      const endY = Math.min(height * 0.85, startY + random(50, 160))
-
-      const start = {
-        x: leftToRight ? -width * 0.15 : width * 1.15,
-        y: startY,
-      }
-
-      const end = {
-        x: leftToRight ? width * 1.15 : -width * 0.15,
-        y: endY,
-      }
-
-      comets.push({
-        born: performance.now(),
-        duration: event.duration * 1.5,
-        intensity: event.intensity,
-        start,
-        control: {
-          x: width * random(0.35, 0.65),
-          y: Math.max(10, Math.min(startY, endY) - random(60, 180)),
-        },
-        end,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        size: random(3, 5),
-        lastSpark: 0,
-        sparks: [],
-      })
-    })
-
     const draw = (now: number) => {
-      frame = requestAnimationFrame(draw)
-
-      ctx.clearRect(0, 0, width, height)
-
       if (document.hidden || reducedMotion.matches) {
         comets.length = 0
-        lastTime = now
+        ctx.clearRect(0, 0, width, height)
+        running = false
+        lastTime = 0
         return
       }
 
       const delta = Math.min((now - (lastTime || now)) / 1000, 0.05)
       lastTime = now
+
+      ctx.clearRect(0, 0, width, height)
 
       for (let i = comets.length - 1; i >= 0; i--) {
         const comet = comets[i]
@@ -132,7 +106,8 @@ export function Comets({ director }: { director: SkyDirector }) {
 
         // Tail follows the same curved trajectory as the head.
         const tailDuration = 0.18
-        const segments = 36
+
+        const segments = Math.max(6, Math.round(36 * settings.cometTrailMultiplier))
 
         for (let segment = 0; segment < segments; segment++) {
           const a = progress - tailDuration + (segment / segments) * tailDuration
@@ -143,8 +118,6 @@ export function Comets({ director }: { director: SkyDirector }) {
           const p1 = pointOnCurve(comet, clamp01(a))
           const p2 = pointOnCurve(comet, clamp01(b))
           const strength = (segment + 1) / segments
-
-          // Wide near the head, nearly invisible at the tip.
           const taper = strength ** 1.7
 
           ctx.beginPath()
@@ -158,7 +131,6 @@ export function Comets({ director }: { director: SkyDirector }) {
           ctx.shadowColor = comet.color
           ctx.stroke()
 
-          // Brighter, tapered inner core.
           ctx.beginPath()
           ctx.moveTo(p1.x, p1.y)
           ctx.lineTo(p2.x, p2.y)
@@ -171,11 +143,13 @@ export function Comets({ director }: { director: SkyDirector }) {
 
         const head = pointOnCurve(comet, progress)
 
-        // Emit sparks from the head and random tail positions.
+        // Emit fewer sparks on lower graphics presets.
         if (progress < 0.98 && now - comet.lastSpark > 45) {
           comet.lastSpark = now
 
-          for (let j = 0; j < 4; j++) {
+          const sparkCount = Math.max(1, Math.round(4 * settings.cometParticleMultiplier))
+
+          for (let j = 0; j < sparkCount; j++) {
             const t = clamp01(progress - random(0, tailDuration * 0.85))
             const origin = j === 0 ? head : pointOnCurve(comet, t)
 
@@ -231,18 +205,91 @@ export function Comets({ director }: { director: SkyDirector }) {
 
       ctx.globalAlpha = 1
       ctx.shadowBlur = 0
+
+      // Stop rendering entirely when there are no active comets.
+      if (comets.length > 0) {
+        frame = requestAnimationFrame(draw)
+      } else {
+        running = false
+        lastTime = 0
+      }
+    }
+
+    const startAnimation = () => {
+      if (running) return
+
+      running = true
+      lastTime = 0
+      frame = requestAnimationFrame(draw)
+    }
+
+    const unsubscribeDirector = director.subscribe((event) => {
+      if (event.type !== 'comet') return
+      if (reducedMotion.matches || document.hidden || !width || !height) return
+
+      const leftToRight = Math.random() < 0.5
+      const startY = random(0.12, 0.45) * height
+      const endY = Math.min(height * 0.85, startY + random(50, 160))
+
+      const start = {
+        x: leftToRight ? -width * 0.15 : width * 1.15,
+        y: startY,
+      }
+
+      const end = {
+        x: leftToRight ? width * 1.15 : -width * 0.15,
+        y: endY,
+      }
+
+      comets.push({
+        born: performance.now(),
+        duration: event.duration * 1.5,
+        intensity: event.intensity,
+        start,
+        control: {
+          x: width * random(0.35, 0.65),
+          y: Math.max(10, Math.min(startY, endY) - random(60, 180)),
+        },
+        end,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        size: random(3, 5),
+        lastSpark: 0,
+        sparks: [],
+      })
+
+      startAnimation()
+    })
+
+    const unsubscribeGraphics = graphics.subscribe((next) => {
+      if (settings === next) return
+
+      settings = next
+      resize()
+    })
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(frame)
+        comets.length = 0
+        running = false
+        lastTime = 0
+        ctx.clearRect(0, 0, width, height)
+      }
     }
 
     resize()
+
     window.addEventListener('resize', resize)
-    frame = requestAnimationFrame(draw)
+    document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
-      unsubscribe()
+      unsubscribeDirector()
+      unsubscribeGraphics()
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', handleVisibility)
     }
-  }, [director])
+  }, [director, graphics])
 
   return <canvas ref={canvasRef} className="parallax-scene__comets" aria-hidden="true" />
 }

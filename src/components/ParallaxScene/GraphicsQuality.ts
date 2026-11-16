@@ -10,6 +10,10 @@ export type GraphicsSettings = {
   meteorSegments: number
   meteorDpr: number
   meteorDebris: number
+  cloudMultiplier: number
+  cometTrailMultiplier: number
+  cometParticleMultiplier: number
+  cometDpr: number
 }
 
 export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
@@ -22,6 +26,10 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     meteorSegments: 8,
     meteorDpr: 2,
     meteorDebris: 1,
+    cloudMultiplier: 1,
+    cometTrailMultiplier: 1,
+    cometParticleMultiplier: 1,
+    cometDpr: 1.25,
   },
   medium: {
     tier: 'medium',
@@ -32,6 +40,10 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     meteorSegments: 6,
     meteorDpr: 1.5,
     meteorDebris: 0.5,
+    cloudMultiplier: 0.6,
+    cometTrailMultiplier: 0.65,
+    cometParticleMultiplier: 0.5,
+    cometDpr: 1,
   },
   low: {
     tier: 'low',
@@ -42,6 +54,10 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     meteorSegments: 4,
     meteorDpr: 1,
     meteorDebris: 0.2,
+    cloudMultiplier: 0.3,
+    cometTrailMultiplier: 0.4,
+    cometParticleMultiplier: 0.2,
+    cometDpr: 1,
   },
 }
 
@@ -53,15 +69,12 @@ export class GraphicsQuality {
   private mode: GraphicsMode = 'auto'
   private tier: GraphicsTier = 'high'
 
-  private frameTimes: number[] = []
-  private lastFrame = 0
-  private lastChange = 0
-  private raf = 0
-
-  private running = false
-
   get settings() {
     return GRAPHICS_PRESETS[this.tier]
+  }
+
+  get currentTier() {
+    return this.tier
   }
 
   subscribe(listener: Listener) {
@@ -76,7 +89,9 @@ export class GraphicsQuality {
   setMode(mode: GraphicsMode) {
     this.mode = mode
 
-    if (mode !== 'auto') {
+    if (mode === 'auto') {
+      this.setTier(this.detectTier())
+    } else {
       this.setTier(mode)
     }
   }
@@ -85,78 +100,28 @@ export class GraphicsQuality {
     if (tier === this.tier) return
 
     this.tier = tier
-    this.lastChange = performance.now()
-    this.frameTimes = []
 
     for (const listener of this.listeners) {
       listener(this.settings)
     }
   }
 
-  private detectInitialTier(): GraphicsTier {
+  private detectTier(): GraphicsTier {
+    if (typeof navigator === 'undefined') return 'medium'
+
     const cores = navigator.hardwareConcurrency ?? 4
-    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4
 
-    if (cores <= 2 || memory <= 2) return 'low'
-    if (cores <= 4 || memory <= 4) return 'medium'
+    if (cores >= 12) return 'high'
+    if (cores >= 6) return 'medium'
 
-    return 'high'
+    return 'low'
   }
 
   start() {
-    if (this.running) return
-
-    this.running = true
-    this.setTier(this.detectInitialTier())
-
-    this.lastFrame = performance.now()
-    this.lastChange = this.lastFrame
-
-    const measure = (now: number) => {
-      if (!this.running) return
-
-      const dt = now - this.lastFrame
-      this.lastFrame = now
-
-      if (this.mode === 'auto' && !document.hidden) {
-        if (dt > 0 && dt < 250) {
-          this.frameTimes.push(dt)
-
-          if (this.frameTimes.length > 180) {
-            this.frameTimes.shift()
-          }
-        }
-
-        if (this.frameTimes.length >= 120 && now - this.lastChange > 8000) {
-          const average = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length
-
-          const fps = 1000 / average
-
-          if (fps < 40) {
-            if (this.tier === 'high') {
-              this.setTier('medium')
-            } else if (this.tier === 'medium') {
-              this.setTier('low')
-            }
-          } else if (fps > 57 && now - this.lastChange > 30000) {
-            if (this.tier === 'low') {
-              this.setTier('medium')
-            } else if (this.tier === 'medium') {
-              this.setTier('high')
-            }
-          }
-        }
-      }
-
-      this.raf = requestAnimationFrame(measure)
-    }
-
-    this.raf = requestAnimationFrame(measure)
+    this.setMode(this.mode)
   }
 
   stop() {
-    this.running = false
-    cancelAnimationFrame(this.raf)
-    this.frameTimes = []
+    // No continuous monitoring required.
   }
 }

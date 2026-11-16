@@ -1,15 +1,46 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import './ParallaxScene.scss'
+import { GraphicsQuality } from './GraphicsQuality'
 import { Sky } from './Sky'
 import { Terrain } from './Terrain'
 
 export function ParallaxScene() {
   const sceneRef = useRef<HTMLDivElement>(null)
 
+  // One controller shared by the entire scene.
+  const [graphics] = useState(() => new GraphicsQuality())
+  const [graphicsReady, setGraphicsReady] = useState(false)
+
+  // Temp testing
   useEffect(() => {
+    graphics.start()
+
+    console.log(
+      '[CaulmZone Graphics]',
+      navigator.hardwareConcurrency,
+      'logical processors →',
+      graphics.currentTier,
+    )
+
+    setGraphicsReady(true)
+
+    return () => graphics.stop()
+  }, [graphics])
+
+  useEffect(() => {
+    // Select graphics quality once, before mounting Sky/Terrain.
+    graphics.start()
+    setGraphicsReady(true)
+
+    return () => graphics.stop()
+  }, [graphics])
+
+  useEffect(() => {
+    if (!graphicsReady) return
+
     const scene = sceneRef.current
     if (!scene) return
 
@@ -56,12 +87,16 @@ export function ParallaxScene() {
       window.removeEventListener('scroll', readScroll)
       window.removeEventListener('resize', readScroll)
     }
-  }, [])
+  }, [graphicsReady])
 
   return (
     <div ref={sceneRef} className="parallax-scene" aria-hidden="true">
-      <Sky />
-      <Terrain sceneRef={sceneRef} />
+      {graphicsReady && (
+        <>
+          <Sky graphics={graphics} />
+          <Terrain sceneRef={sceneRef} graphics={graphics} />
+        </>
+      )}
     </div>
   )
 }

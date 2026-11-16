@@ -6,6 +6,7 @@ import type { CSSProperties, RefObject } from 'react'
 import './Terrain.scss'
 import { calculateTerrainLayout } from '@/lib/terrainScale'
 
+import type { GraphicsQuality } from './GraphicsQuality'
 import { CloudLayer } from './CloudLayer'
 
 type SceneLayer = {
@@ -22,7 +23,13 @@ const layers: SceneLayer[] = [
   { id: 'lake', src: '/scene/lake_gentle_loop.gif', speed: 0.045 },
 ]
 
-export function Terrain({ sceneRef }: { sceneRef: RefObject<HTMLDivElement | null> }) {
+export function Terrain({
+  sceneRef,
+  graphics,
+}: {
+  sceneRef: RefObject<HTMLDivElement | null>
+  graphics: GraphicsQuality
+}) {
   useEffect(() => {
     const scene = sceneRef.current
     if (!scene) return
@@ -59,9 +66,9 @@ export function Terrain({ sceneRef }: { sceneRef: RefObject<HTMLDivElement | nul
         />
       ))}
 
-      {/* <CloudLayer depth="far" />
-      <CloudLayer depth="mid" />
-      <CloudLayer depth="close" /> */}
+      <CloudLayer depth="far" graphics={graphics} />
+      <CloudLayer depth="mid" graphics={graphics} />
+      <CloudLayer depth="close" graphics={graphics} />
     </>
   )
 }

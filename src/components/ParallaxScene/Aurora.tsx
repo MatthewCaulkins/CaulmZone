@@ -163,7 +163,7 @@ export function Aurora({
         ctx.strokeStyle = gradient
         ctx.lineWidth = FILAMENT_WIDTH
         ctx.shadowColor = ribbon.color
-        ctx.shadowBlur = 5
+        ctx.shadowBlur = 0 // 5
 
         const filamentCount = Math.ceil(width / FILAMENT_SPACING)
 

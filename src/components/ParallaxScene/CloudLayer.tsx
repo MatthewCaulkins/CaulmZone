@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import type { GraphicsQuality } from './GraphicsQuality'
 
 type CloudDepth = 'far' | 'mid' | 'close'
 
@@ -91,7 +92,7 @@ const random = (min: number, max: number) => min + Math.random() * (max - min)
 
 const choose = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)]
 
-export function CloudLayer({ depth }: { depth: CloudDepth }) {
+export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: GraphicsQuality }) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -107,8 +108,12 @@ export function CloudLayer({ depth }: { depth: CloudDepth }) {
     let nextSpawn = lastTime + random(1000, 4000)
     let timer: ReturnType<typeof setInterval> | undefined
 
-    const getMaxActive = () =>
-      window.innerWidth < MOBILE_BREAKPOINT ? MOBILE_MAX_ACTIVE[depth] : config.maxActive
+    const getMaxActive = () => {
+      const baseMax =
+        window.innerWidth < MOBILE_BREAKPOINT ? MOBILE_MAX_ACTIVE[depth] : config.maxActive
+
+      return Math.max(1, Math.floor(baseMax * graphics.settings.cloudMultiplier))
+    }
 
     let maxActive = getMaxActive()
 
@@ -250,7 +255,7 @@ export function CloudLayer({ depth }: { depth: CloudDepth }) {
         cloud.element.remove()
       }
     }
-  }, [depth])
+  }, [depth, graphics])
 
   return (
     <div
