@@ -38,9 +38,9 @@ export function HomeIntro() {
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    const INTRO_HOLD = 3000
-    const CONTENT_FADE = 1100
-    const BACKGROUND_FADE = 1500
+    const INTRO_HOLD = 1000
+    const CONTENT_FADE = 800
+    const BACKGROUND_FADE = 800
 
     const exitTimer = window.setTimeout(() => {
       setState('exiting')

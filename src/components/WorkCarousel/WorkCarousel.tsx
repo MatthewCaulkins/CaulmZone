@@ -2,6 +2,7 @@
 
 import { Children, useState } from 'react'
 import type { ReactNode } from 'react'
+import { SceneArrow } from '../SceneArrow/SceneArrow'
 
 import './WorkCarousel.scss'
 
@@ -28,30 +29,51 @@ export function WorkCarousel({ children }: WorkCarouselProps) {
   return (
     <div className="work-carousel">
       {cards.length > 1 && (
+        // <div className="work-carousel__controls">
+        //   <button
+        //     type="button"
+        //     className="work-carousel__button"
+        //     onClick={previous}
+        //     aria-label="Previous project"
+        //     disabled={count <= 1}
+        //   >
+        //     <span aria-hidden="true">‹</span>
+        //   </button>
+
+        //   <span className="work-carousel__counter">
+        //     {activeIndex + 1} / {count}
+        //   </span>
+
+        //   <button
+        //     type="button"
+        //     className="work-carousel__button"
+        //     onClick={next}
+        //     aria-label="Next project"
+        //     disabled={count <= 1}
+        //   >
+        //     <span aria-hidden="true">›</span>
+        //   </button>
+        // </div>
         <div className="work-carousel__controls">
-          <button
-            type="button"
-            className="work-carousel__button"
+          <SceneArrow
             onClick={previous}
-            aria-label="Previous project"
-            disabled={count <= 1}
-          >
-            <span aria-hidden="true">‹</span>
-          </button>
+            direction="left"
+            size="compact"
+            ariaLabel="Previous project"
+            effects={{ still: false }}
+          />
 
           <span className="work-carousel__counter">
             {activeIndex + 1} / {count}
           </span>
 
-          <button
-            type="button"
-            className="work-carousel__button"
+          <SceneArrow
             onClick={next}
-            aria-label="Next project"
-            disabled={count <= 1}
-          >
-            <span aria-hidden="true">›</span>
-          </button>
+            direction="right"
+            size="compact"
+            ariaLabel="Next project"
+            effects={{ still: false }}
+          />
         </div>
       )}
 

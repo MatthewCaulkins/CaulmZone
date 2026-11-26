@@ -1,3 +1,5 @@
+@use '../../styles/effects/celestial' as celestial;
+
 :root {
   --page-gutter: clamp(1.25rem, 4vw, 4rem);
   --content-width: 90rem;
@@ -210,6 +212,11 @@ svg {
   gap: 1.5rem;
 
   &__card {
+    @include celestial.celestial-border(1rem, 2px);
+
+    --celestial-color: var(--theme-secondary-light);
+    --celestial-duration: 4s;
+
     display: block;
     overflow: hidden;
     border-radius: 1rem;
@@ -218,8 +225,22 @@ svg {
     text-decoration: none;
     transition: transform 200ms ease;
 
-    &:hover {
+    // &:hover {
+    //   transform: translateY(-5px);
+    // }
+    &:hover,
+    &:focus-visible {
       transform: translateY(-5px);
+
+      h3 {
+        color: var(--theme-secondary-light);
+      }
+    }
+
+    &:focus-visible {
+      opacity: 1;
+      outline: 2px solid var(--theme-primary-light);
+      outline-offset: 4px;
     }
 
     img {
@@ -234,6 +255,7 @@ svg {
     padding: 1.5rem;
 
     h3 {
+      transition: color 250ms ease;
       margin: 0.6rem 0;
       font-size: 1.7rem;
     }
@@ -245,9 +267,9 @@ svg {
   }
 
   &__action {
-    display: inline-block;
+    // display: inline-block;
     margin-top: 1rem;
-    color: var(--theme-primary-light);
+    // color: var(--theme-primary-light);
   }
 }
 
@@ -279,7 +301,7 @@ svg {
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    min-height: 70svh;
+    min-height: 55svh;
     padding: 10svh var(--page-gutter) 0;
 
     h1 {
@@ -303,7 +325,7 @@ svg {
 
   &__work {
     position: relative;
-    min-height: 65svh;
+    min-height: 95svh;
     height: auto;
     padding-block: 2rem 4rem;
     overflow: visible;
@@ -324,8 +346,10 @@ svg {
   }
 
   &__contact {
-    min-height: 45svh;
+    // min-height: 45svh;
+    // padding-block: 2rem;
     padding-block: 2rem;
+    margin-top: 66svh;
   }
 }
 

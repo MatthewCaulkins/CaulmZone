@@ -30,6 +30,9 @@ export const Experience: CollectionConfig = {
         {
           name: 'endDate',
           type: 'date',
+          admin: {
+            condition: (data) => !data.current,
+          },
         },
       ],
     },
@@ -55,6 +58,58 @@ export const Experience: CollectionConfig = {
       name: 'sortOrder',
       type: 'number',
       defaultValue: 0,
+    },
+    {
+      name: 'employmentType',
+      type: 'select',
+      options: [
+        { label: 'Full-time', value: 'full-time' },
+        { label: 'Contract', value: 'contract' },
+        { label: 'Freelance', value: 'freelance' },
+        { label: 'Founder', value: 'founder' },
+      ],
+    },
+    {
+      name: 'summary',
+      type: 'textarea',
+    },
+    {
+      name: 'highlights',
+      type: 'array',
+      fields: [
+        {
+          name: 'highlight',
+          type: 'text',
+          required: true,
+        },
+      ],
+    },
+    {
+      name: 'technologies',
+      type: 'array',
+      fields: [
+        {
+          name: 'technology',
+          type: 'text',
+          required: true,
+        },
+      ],
+    },
+    {
+      name: 'relatedProjects',
+      type: 'relationship',
+      relationTo: 'projects',
+      hasMany: true,
+    },
+    {
+      name: 'featured',
+      type: 'checkbox',
+      defaultValue: false,
+    },
+    {
+      name: 'visible',
+      type: 'checkbox',
+      defaultValue: false,
     },
   ],
 }

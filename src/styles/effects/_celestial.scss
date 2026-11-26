@@ -1,0 +1,79 @@
+@property --celestial-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@mixin celestial-border($radius: 999px, $thickness: 1px) {
+  --celestial-color: var(--theme-primary-light);
+  //   --celestial-direction: normal;
+  --celestial-duration: 2.5s;
+
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+
+    padding: $thickness;
+    border-radius: $radius;
+
+    background: conic-gradient(
+      from var(--celestial-angle),
+      var(
+        --celestial-stops,
+        transparent 0deg,
+        transparent 255deg,
+        color-mix(in srgb, var(--celestial-color) 15%, transparent) 290deg,
+        var(--celestial-color) 345deg,
+        #ffffff 357deg,
+        transparent 360deg
+      )
+    );
+
+    // Restrict the gradient to the border.
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    pointer-events: none;
+    opacity: 0;
+    z-index: 2;
+
+    transition: opacity 300ms ease;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+
+    animation: celestial-orbit var(--celestial-duration) linear infinite
+      var(--celestial-direction, normal);
+  }
+
+  &:active::after {
+    --celestial-color: var(--theme-text);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none !important;
+      transition: none;
+    }
+  }
+}
+
+@keyframes celestial-orbit {
+  from {
+    --celestial-angle: 0deg;
+  }
+
+  to {
+    --celestial-angle: 360deg;
+  }
+}

@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import Link from 'next/link'
 import type { Media } from '@/payload-types'
 
+import { SceneArrow } from '@/components/SceneArrow/SceneArrow'
 import { StargazeContent } from '@/components/StargazeContent/StargazeContent'
 import { HomeIntro } from '@/components/HomeIntro/HomeIntro'
 import { ParallaxScene } from '@/components/ParallaxScene/ParallaxScene'
@@ -60,7 +61,11 @@ export default async function HomePage() {
                         <h3>{project.title}</h3>
                         <p>{project.excerpt}</p>
 
-                        <span className="work-projects__action">Explore Project →</span>
+                        <SceneArrow
+                          decorative
+                          text="Explore Project"
+                          className="work-projects__action"
+                        />
                       </div>
                     </Link>
                   )

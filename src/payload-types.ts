@@ -160,6 +160,23 @@ export interface Experience {
   logo?: (number | null) | Media;
   url?: string | null;
   sortOrder?: number | null;
+  employmentType?: ('full-time' | 'contract' | 'freelance' | 'founder') | null;
+  summary?: string | null;
+  highlights?:
+    | {
+        highlight: string;
+        id?: string | null;
+      }[]
+    | null;
+  technologies?:
+    | {
+        technology: string;
+        id?: string | null;
+      }[]
+    | null;
+  relatedProjects?: (number | Project)[] | null;
+  featured?: boolean | null;
+  visible?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -510,6 +527,23 @@ export interface ExperienceSelect<T extends boolean = true> {
   logo?: T;
   url?: T;
   sortOrder?: T;
+  employmentType?: T;
+  summary?: T;
+  highlights?:
+    | T
+    | {
+        highlight?: T;
+        id?: T;
+      };
+  technologies?:
+    | T
+    | {
+        technology?: T;
+        id?: T;
+      };
+  relatedProjects?: T;
+  featured?: T;
+  visible?: T;
   updatedAt?: T;
   createdAt?: T;
 }

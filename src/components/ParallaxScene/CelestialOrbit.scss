@@ -1,0 +1,76 @@
+.celestial-orbit {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+  pointer-events: none;
+
+  opacity: 0;
+  z-index: 2;
+
+  transition: opacity 250ms ease;
+
+  &__track {
+    filter: drop-shadow(0 0 3px currentColor);
+  }
+
+  &__segment,
+  &__head {
+    stroke-dashoffset: var(--orbit-start);
+
+    animation: celestial-perimeter-orbit var(--celestial-duration, 1.6s) linear infinite;
+
+    animation-play-state: paused;
+  }
+
+  &__segment {
+    stroke: currentColor;
+    stroke-width: var(--segment-width);
+    opacity: var(--segment-opacity);
+  }
+
+  &__head {
+    --orbit-start: 0.4;
+    --orbit-end: -99.6;
+
+    stroke: #ffffff;
+    stroke-width: 2;
+    opacity: 0.95;
+  }
+}
+
+.scene-arrow--hover:not(.scene-arrow--disabled) {
+  &:hover,
+  &:focus-visible {
+    .celestial-orbit {
+      opacity: 1;
+
+      rect {
+        animation-play-state: running;
+      }
+    }
+  }
+}
+
+@keyframes celestial-perimeter-orbit {
+  from {
+    stroke-dashoffset: var(--orbit-start);
+  }
+
+  to {
+    stroke-dashoffset: var(--orbit-end);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celestial-orbit {
+    transition: none;
+
+    rect {
+      animation: none !important;
+    }
+  }
+}

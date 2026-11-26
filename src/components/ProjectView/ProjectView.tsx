@@ -12,6 +12,8 @@ import {
   Play,
 } from 'lucide-react'
 
+import { SceneArrow } from '../SceneArrow/SceneArrow'
+
 import type { Media, Project, Service, Technology } from '@/payload-types'
 import { TechnologyIcon } from '@/components/ui/TechnologyIcon/TechnologyIcon'
 import { ServiceIcon } from '@/components/ui/ServiceIcon/ServiceIcon'
@@ -155,11 +157,11 @@ export function ProjectView({ project }: Props) {
 
         <div className="project-view__container">
           <div className="project-view__topbar">
-            <Link href="/#work" className="project-view__back">
+            {/* <Link href="/#work" className="project-view__back">
               <ArrowLeft size={16} />
               Back to Work
-            </Link>
-
+            </Link> */}
+            <SceneArrow href="/#work" text="Back to Work" direction="left" />
             {/* <span className="project-view__eyebrow">
             {project.grouping === 'sketchbook' ? 'THE SKETCHBOOK' : 'SELECTED WORK'}
           </span> */}
@@ -180,12 +182,13 @@ export function ProjectView({ project }: Props) {
               )}
 
               {project.projectURL && (
-                <h3 className="project-view__header-link">
-                  <a href={project.projectURL} target="_blank" rel="noopener noreferrer">
-                    Visit Project
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </a>
-                </h3>
+                // <h3 className="project-view__header-link">
+                //   <a href={project.projectURL} target="_blank" rel="noopener noreferrer">
+                //     Visit Project
+                //     <ArrowUpRight size={17} aria-hidden="true" />
+                //   </a>
+                // </h3>
+                <SceneArrow href={project.projectURL} text="Visit Site" external />
               )}
 
               {project.excerpt && <p className="project-view__excerpt">{project.excerpt}</p>}
