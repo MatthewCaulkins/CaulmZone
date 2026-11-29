@@ -366,6 +366,12 @@ svg {
   will-change: transform;
 }
 
+@media (max-width: 768px) and (orientation: portrait) {
+  .home-page {
+    --scene-height: 260svh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene-floating-content {
     transform: none;

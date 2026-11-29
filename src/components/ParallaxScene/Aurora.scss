@@ -10,9 +10,14 @@
   top: 55rem;
 }
 
-@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 768px) {
   .parallax-scene__aurora {
-    top: 23rem;
+    top: 32rem;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .parallax-scene__aurora {
+    top: 30rem;
   }
 }
 
