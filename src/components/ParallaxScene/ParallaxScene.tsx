@@ -31,14 +31,6 @@ export function ParallaxScene() {
   }, [graphics])
 
   useEffect(() => {
-    // Select graphics quality once, before mounting Sky/Terrain.
-    graphics.start()
-    setGraphicsReady(true)
-
-    return () => graphics.stop()
-  }, [graphics])
-
-  useEffect(() => {
     if (!graphicsReady) return
 
     const scene = sceneRef.current

@@ -9,9 +9,9 @@
 }
 
 .parallax-scene {
-  --scene-moon-top: 8%;
-  --scene-moon-left: 32%;
-  --scene-moon-width: clamp(11rem, 22vw, 20rem);
+  --scene-moon-top: 3%; //8%;
+  --scene-moon-left: 15%; //32%;
+  --scene-moon-width: clamp(8rem, 22vw, 13rem); //clamp(11rem, 22vw, 20rem);
   --sky-height: 175svh;
 
   &__sky,
@@ -378,6 +378,11 @@
   }
 }
 
+@media (max-width: 768px) and (orientation: portrait) {
+  .parallax-scene {
+    --sky-height: 230svh;
+  }
+}
 // reduced motion
 
 @media (prefers-reduced-motion: reduce) {

@@ -263,7 +263,7 @@ export function ContactForm() {
       <div className="contact-form__actions">
         <button type="submit" disabled={!canSubmit} className="contact-form__submit">
           {status === 'submitting' ? 'Sending...' : 'Send message'}
-          {status !== 'submitting' && <ArrowUpRight size={18} aria-hidden="true" />}
+          {/* {status !== 'submitting' && <ArrowUpRight size={18} aria-hidden="true" />} */}
         </button>
       </div>
     </form>

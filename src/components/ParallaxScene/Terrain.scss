@@ -120,6 +120,41 @@
   }
 }
 
+@media (max-width: 768px) and (orientation: portrait) {
+  .parallax-scene {
+    &__mountains-mid {
+      left: -310px;
+      right: auto;
+    }
+
+    &__mountains-far {
+      left: -670px;
+      right: auto;
+    }
+
+    &__hills {
+      left: -510px;
+      right: auto;
+    }
+
+    &__lake {
+      bottom: 150px;
+    }
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .parallax-scene {
+    // Landscape-specific composition
+    &__trees {
+      bottom: 70px;
+    }
+
+    &__lake {
+      bottom: 200px;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .parallax-scene__layer {
     transform: none;

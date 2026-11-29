@@ -291,59 +291,65 @@ svg {
       visibility 500ms ease;
 
     &--hidden {
-      opacity: 0;
-      visibility: hidden;
       pointer-events: none;
+
+      .portfolio-showcase__navigation,
+      #projects,
+      #contact {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
     }
   }
 
-  &__sky {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    min-height: 55svh;
-    padding: 10svh var(--page-gutter) 0;
+  // &__sky {
+  //   display: flex;
+  //   align-items: flex-start;
+  //   justify-content: center;
+  //   min-height: 15svh; //55svh;
+  //   padding: 10svh var(--page-gutter) 0;
 
-    h1 {
-      margin: 0;
-      color: var(--theme-text);
-      font-size: clamp(3rem, 7vw, 7rem);
-      font-weight: 400;
-      text-align: center;
-      letter-spacing: -0.05em;
-      line-height: 1;
-    }
-  }
+  //   h1 {
+  //     margin: 0;
+  //     color: var(--theme-text);
+  //     font-size: clamp(3rem, 7vw, 7rem);
+  //     font-weight: 400;
+  //     text-align: center;
+  //     letter-spacing: -0.05em;
+  //     line-height: 1;
+  //   }
+  // }
 
-  &__work,
+  // &__work,
   &__sketchbook,
-  &__experience,
+  // &__experience,
   &__contact {
     position: relative;
     scroll-margin-top: 5rem;
   }
 
-  &__work {
-    position: relative;
-    min-height: 95svh;
-    height: auto;
-    padding-block: 2rem 4rem;
-    overflow: visible;
+  // &__work {
+  //   position: relative;
+  //   min-height: 95svh;
+  //   height: auto;
+  //   padding-block: 2rem 4rem;
+  //   overflow: visible;
 
-    & .container {
-      overflow: visible;
-    }
-  }
+  //   & .container {
+  //     overflow: visible;
+  //   }
+  // }
 
   &__sketchbook {
     min-height: 48svh;
     padding-block: 2rem;
   }
 
-  &__experience {
-    min-height: 48svh;
-    padding-block: 2rem;
-  }
+  // &__experience {
+  //   min-height: 48svh;
+  //   padding-block: 2rem;
+  // }
 
   &__contact {
     // min-height: 45svh;

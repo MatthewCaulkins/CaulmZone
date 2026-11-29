@@ -1,0 +1,99 @@
+.constellation-star {
+  &__flare {
+    opacity: 0.95;
+    transition: opacity 450ms ease;
+  }
+  &__rays {
+    opacity: 0.7;
+    transition: opacity 450ms ease;
+  }
+
+  // Hover and selection brighten the stars.
+  .constellation:hover &,
+  .constellation:focus-visible &,
+  .constellation--selected & {
+    .constellation-star__light {
+      animation: none;
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    .constellation-star__glow {
+      opacity: 1;
+    }
+  }
+
+  // Selected stars are slightly more majestic.
+  .constellation--selected & {
+    .constellation-star__light {
+      transform: scale(1.25);
+    }
+  }
+
+  // Preview deactivation.
+  // .constellation--selected:hover & {
+  //   .constellation-star__light {
+  //     opacity: 0.65;
+  //     transform: scale(0.95);
+  //   }
+
+  //   .constellation-star__glow {
+  //     opacity: 0.5;
+  //   }
+  // }
+}
+
+@keyframes constellation-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  65% {
+    opacity: 0.8;
+  }
+
+  80% {
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constellation-star__light {
+    animation: none;
+    transition: none;
+  }
+}
+
+// Ambient presentation:
+// Projects active or Stargazer mode enabled.
+.portfolio-showcase__panel--ambient,
+.home-page__content--hidden {
+  .constellation .constellation-star {
+    color: white;
+    pointer-events: none;
+
+    &__light {
+      animation: none;
+      transform: scale(0.4);
+      opacity: 0.8;
+    }
+
+    &__glow {
+      opacity: 0.45;
+    }
+
+    &__flare,
+    &__rays {
+      opacity: 0;
+    }
+
+    &__core {
+      opacity: 1;
+    }
+  }
+}

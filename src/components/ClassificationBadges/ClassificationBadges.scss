@@ -1,0 +1,89 @@
+.classification-badges {
+  // Services: noninteractive rounded-square pills
+  &__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin: 1rem 0;
+
+    .service-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+
+      padding: 0.6rem 0.85rem;
+
+      border: 1px solid var(--color-border);
+      border-radius: 0.65rem;
+
+      background: var(--color-surface);
+      color: var(--color-service);
+
+      cursor: default;
+      transition: none;
+
+      &:hover {
+        color: var(--color-service);
+      }
+    }
+  }
+
+  // Technologies: clean icons, no pills
+  &__technology-group {
+    h3 {
+      margin: 0 0 1rem;
+
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.025em;
+
+      color: var(--theme-text);
+    }
+
+    &--divider {
+      margin-bottom: 1.5rem;
+      padding: 1rem 0.5rem;
+
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+
+  &__technologies {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+
+    margin: 0;
+
+    .technology-icon {
+      color: var(--color-technology);
+      cursor: default;
+      transition: none;
+
+      &:hover {
+        color: var(--color-technology);
+      }
+    }
+  }
+
+  @media (max-width: 650px) {
+    &__services {
+      gap: 0.45rem;
+
+      .service-icon {
+        gap: 0.4rem;
+        padding: 0.5rem 0.65rem;
+        font-size: 0.6rem;
+      }
+    }
+
+    &__technologies {
+      gap: 0.85rem;
+    }
+
+    &__technology-group--divider {
+      padding: 0.85rem 0.25rem;
+    }
+  }
+}

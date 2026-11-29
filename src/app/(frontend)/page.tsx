@@ -8,6 +8,8 @@ import { StargazeContent } from '@/components/StargazeContent/StargazeContent'
 import { HomeIntro } from '@/components/HomeIntro/HomeIntro'
 import { ParallaxScene } from '@/components/ParallaxScene/ParallaxScene'
 import { WorkCarousel } from '@/components/WorkCarousel/WorkCarousel'
+import { PortfolioShowcase } from '@/components/PortfolioShowcase/PortfolioShowcase'
+import { ExperienceConstellation } from '@/components/ExperienceConstellation/ExperienceConstellation'
 import { ContactForm } from '@/components/ContactForm/ContactForm'
 import { Footer } from '@/components/Footer/Footer'
 
@@ -19,15 +21,29 @@ export default async function HomePage() {
     config: configPromise,
   })
 
-  const projects = await payload.find({
-    collection: 'projects',
-    where: {
-      and: [{ grouping: { equals: 'work' } }, { _status: { equals: 'published' } }],
-    },
-    sort: 'sortOrder',
-    depth: 2,
-    limit: 12,
-  })
+  const [projects, experiences] = await Promise.all([
+    payload.find({
+      collection: 'projects',
+      where: {
+        and: [{ grouping: { equals: 'work' } }, { _status: { equals: 'published' } }],
+      },
+      sort: 'sortOrder',
+      depth: 2,
+      limit: 12,
+    }),
+
+    payload.find({
+      collection: 'experience',
+      where: {
+        visible: {
+          equals: true,
+        },
+      },
+      sort: 'sortOrder',
+      depth: 2,
+      pagination: false,
+    }),
+  ])
 
   return (
     <>
@@ -36,41 +52,46 @@ export default async function HomePage() {
         <ParallaxScene />
 
         <StargazeContent>
-          <section className="home-page__sky"></section>
+          {/* <section className="home-page__sky"></section> */}
 
           <section id="work" className="home-page__work">
             <div className="container scene-floating-content">
-              <WorkCarousel>
-                {projects.docs.map((project) => {
-                  const hero =
-                    project.heroImage && typeof project.heroImage === 'object'
-                      ? (project.heroImage as Media)
-                      : null
+              <PortfolioShowcase
+                projects={
+                  <WorkCarousel>
+                    {projects.docs.map((project) => {
+                      const hero =
+                        project.heroImage && typeof project.heroImage === 'object'
+                          ? (project.heroImage as Media)
+                          : null
 
-                  return (
-                    <Link
-                      key={project.id}
-                      href={`/work/${project.slug}`}
-                      className="work-projects__card"
-                    >
-                      {hero?.url && <img src={hero.url} alt={hero.alt ?? project.title} />}
+                      return (
+                        <Link
+                          key={project.id}
+                          href={`/work/${project.slug}`}
+                          className="work-projects__card"
+                        >
+                          {hero?.url && <img src={hero.url} alt={hero.alt ?? project.title} />}
 
-                      <div className="work-projects__content">
-                        <span className="eyebrow">{project.client ?? 'Caulm Original'}</span>
+                          <div className="work-projects__content">
+                            <span className="eyebrow">{project.client ?? 'Caulm Original'}</span>
 
-                        <h3>{project.title}</h3>
-                        <p>{project.excerpt}</p>
+                            <h3>{project.title}</h3>
+                            <p>{project.excerpt}</p>
 
-                        <SceneArrow
-                          decorative
-                          text="Explore Project"
-                          className="work-projects__action"
-                        />
-                      </div>
-                    </Link>
-                  )
-                })}
-              </WorkCarousel>
+                            <SceneArrow
+                              decorative
+                              text="Explore Project"
+                              className="work-projects__action"
+                            />
+                          </div>
+                        </Link>
+                      )
+                    })}
+                  </WorkCarousel>
+                }
+                experience={<ExperienceConstellation experiences={experiences.docs} />}
+              />
             </div>
           </section>
 

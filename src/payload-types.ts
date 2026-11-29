@@ -137,9 +137,16 @@ export interface UserAuthOperations {
  */
 export interface Experience {
   id: number;
+  experienceType: 'placement' | 'education';
+  /**
+   * Organization name or a collective heading for education.
+   */
   organization: string;
+  /**
+   * Professional role or academic card heading.
+   */
   role: string;
-  startDate: string;
+  startDate?: string | null;
   endDate?: string | null;
   current?: boolean | null;
   description?: {
@@ -161,6 +168,26 @@ export interface Experience {
   url?: string | null;
   sortOrder?: number | null;
   employmentType?: ('full-time' | 'contract' | 'freelance' | 'founder') | null;
+  education?:
+    | {
+        institution: string;
+        degree: string;
+        concentration?: string | null;
+        logo?: (number | null) | Media;
+        url?: string | null;
+        startYear?: number | null;
+        endYear?: number | null;
+        showYears?: boolean | null;
+        distinctions?:
+          | {
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   summary?: string | null;
   highlights?:
     | {
@@ -168,15 +195,61 @@ export interface Experience {
         id?: string | null;
       }[]
     | null;
-  technologies?:
-    | {
-        technology: string;
-        id?: string | null;
-      }[]
-    | null;
+  services?: (number | Service)[] | null;
+  technologies?: (number | Technology)[] | null;
   relatedProjects?: (number | Project)[] | null;
   featured?: boolean | null;
   visible?: boolean | null;
+  /**
+   * Constellation configuration for the Stargazer scene.
+   */
+  stargazer?: {
+    /**
+     * Short display name. Falls back to organization.
+     */
+    constellationName?: string | null;
+    /**
+     * Hex color used when this constellation is selected. Leave empty to use the active theme.
+     */
+    color?: string | null;
+    x?: number | null;
+    y?: number | null;
+    size?: number | null;
+    mobileX?: number | null;
+    mobileY?: number | null;
+    mobileSize?: number | null;
+    card?: {
+      x?: number | null;
+      y?: number | null;
+      width?: number | null;
+      alignment?: ('left' | 'center' | 'right') | null;
+    };
+    titleX?: number | null;
+    titleY?: number | null;
+    /**
+     * Transparent SVG or PNG illustration. Use a square artboard.
+     */
+    artwork?: (number | null) | Media;
+    stars?:
+      | {
+          /**
+           * Unique identifier within this constellation.
+           */
+          key: string;
+          x: number;
+          y: number;
+          size?: number | null;
+          id?: string | null;
+        }[]
+      | null;
+    connections?:
+      | {
+          from: string;
+          to: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -200,6 +273,54 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  name: string;
+  slug: string;
+  iconName:
+    | 'book-open'
+    | 'box'
+    | 'chart-no-axes-combined'
+    | 'chart-line'
+    | 'code-2'
+    | 'database'
+    | 'file-pen-line'
+    | 'gamepad-2'
+    | 'layers'
+    | 'mouse-pointer-click'
+    | 'paintbrush'
+    | 'palette'
+    | 'panels-top-left'
+    | 'presentation'
+    | 'search'
+    | 'shield-check'
+    | 'workflow';
+  category: 'development' | 'design' | 'creative' | 'consulting';
+  description?: string | null;
+  sortOrder?: number | null;
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "technologies".
+ */
+export interface Technology {
+  id: number;
+  name: string;
+  slug: string;
+  category: 'language' | 'framework' | 'cms' | 'database' | 'infrastructure' | 'tool' | 'integration' | 'creative';
+  icon?: (number | null) | Media;
+  websiteURL?: string | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -327,54 +448,6 @@ export interface Project {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services".
- */
-export interface Service {
-  id: number;
-  name: string;
-  slug: string;
-  iconName:
-    | 'book-open'
-    | 'box'
-    | 'chart-no-axes-combined'
-    | 'chart-line'
-    | 'code-2'
-    | 'database'
-    | 'file-pen-line'
-    | 'gamepad-2'
-    | 'layers'
-    | 'mouse-pointer-click'
-    | 'paintbrush'
-    | 'palette'
-    | 'panels-top-left'
-    | 'presentation'
-    | 'search'
-    | 'shield-check'
-    | 'workflow';
-  category: 'development' | 'design' | 'creative' | 'consulting';
-  description?: string | null;
-  sortOrder?: number | null;
-  featured?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "technologies".
- */
-export interface Technology {
-  id: number;
-  name: string;
-  slug: string;
-  category: 'language' | 'framework' | 'cms' | 'database' | 'infrastructure' | 'tool' | 'integration' | 'creative';
-  icon?: (number | null) | Media;
-  websiteURL?: string | null;
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -518,6 +591,7 @@ export interface PayloadMigration {
  * via the `definition` "experience_select".
  */
 export interface ExperienceSelect<T extends boolean = true> {
+  experienceType?: T;
   organization?: T;
   role?: T;
   startDate?: T;
@@ -528,6 +602,26 @@ export interface ExperienceSelect<T extends boolean = true> {
   url?: T;
   sortOrder?: T;
   employmentType?: T;
+  education?:
+    | T
+    | {
+        institution?: T;
+        degree?: T;
+        concentration?: T;
+        logo?: T;
+        url?: T;
+        startYear?: T;
+        endYear?: T;
+        showYears?: T;
+        distinctions?:
+          | T
+          | {
+              title?: T;
+              id?: T;
+            };
+        description?: T;
+        id?: T;
+      };
   summary?: T;
   highlights?:
     | T
@@ -535,15 +629,50 @@ export interface ExperienceSelect<T extends boolean = true> {
         highlight?: T;
         id?: T;
       };
-  technologies?:
-    | T
-    | {
-        technology?: T;
-        id?: T;
-      };
+  services?: T;
+  technologies?: T;
   relatedProjects?: T;
   featured?: T;
   visible?: T;
+  stargazer?:
+    | T
+    | {
+        constellationName?: T;
+        color?: T;
+        x?: T;
+        y?: T;
+        size?: T;
+        mobileX?: T;
+        mobileY?: T;
+        mobileSize?: T;
+        card?:
+          | T
+          | {
+              x?: T;
+              y?: T;
+              width?: T;
+              alignment?: T;
+            };
+        titleX?: T;
+        titleY?: T;
+        artwork?: T;
+        stars?:
+          | T
+          | {
+              key?: T;
+              x?: T;
+              y?: T;
+              size?: T;
+              id?: T;
+            };
+        connections?:
+          | T
+          | {
+              from?: T;
+              to?: T;
+              id?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
 }

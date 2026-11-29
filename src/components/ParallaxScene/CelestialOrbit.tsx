@@ -9,7 +9,7 @@ type CelestialOrbitProps = {
   direction?: 'clockwise' | 'counterclockwise'
 }
 
-const TRAIL_SEGMENTS = 24
+const TRAIL_SEGMENTS = 20
 const TRAIL_LENGTH = 26
 
 const TRAIL = Array.from({ length: TRAIL_SEGMENTS }, (_, index) => {

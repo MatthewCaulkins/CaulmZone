@@ -10,6 +10,9 @@ export type AmbientStar = {
   opacity: number
   duration: number
   delay: number
+
+  color?: string
+  fixed?: boolean
 }
 
 type Props = {
@@ -63,16 +66,20 @@ function drawStar(
 ) {
   const x = (star.x / 100) * width
   const y = (star.y / 100) * height
+
   const radius = Math.max(0.65, star.size * 1.5)
-  const color = getStarColor(star.id)
+  const color = star.color ?? getStarColor(star.id)
 
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity * 1.7))
+
   ctx.fillStyle = color
   ctx.shadowColor = color
   ctx.shadowBlur = star.size > 2 ? 8 : 3
 
   ctx.beginPath()
-  ctx.arc(x + radius, y + radius, radius, 0, Math.PI * 2)
+
+  ctx.arc(star.fixed ? x : x + radius, star.fixed ? y : y + radius, radius, 0, Math.PI * 2)
+
   ctx.fill()
 }
 

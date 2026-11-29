@@ -10,7 +10,7 @@ import { Menu, X } from 'lucide-react'
 import { MusicPlayer } from '../MusicPlayer/MusicPlayer'
 
 const navigation = [
-  { label: 'Work', sectionId: 'work' },
+  { label: 'Experience', sectionId: 'experience' },
   // { label: 'Sketchbook', sectionId: 'sketchbook' },
   { label: 'Contact', sectionId: 'contact' },
 ]

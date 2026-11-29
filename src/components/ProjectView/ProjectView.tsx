@@ -13,10 +13,12 @@ import {
 } from 'lucide-react'
 
 import { SceneArrow } from '../SceneArrow/SceneArrow'
+import {
+  ServiceBadges,
+  TechnologyBadges,
+} from '@/components/ClassificationBadges/ClassificationBadges'
 
-import type { Media, Project, Service, Technology } from '@/payload-types'
-import { TechnologyIcon } from '@/components/ui/TechnologyIcon/TechnologyIcon'
-import { ServiceIcon } from '@/components/ui/ServiceIcon/ServiceIcon'
+import type { Media, Project } from '@/payload-types'
 
 import './ProjectView.scss'
 
@@ -137,14 +139,6 @@ export function ProjectView({ project }: Props) {
 
   const poster = getURL(project.heroImage) ?? undefined
 
-  const services = (project.services ?? []).filter(
-    (item): item is Service => typeof item === 'object' && item !== null,
-  )
-
-  const technologies = (project.technologies ?? []).filter(
-    (item): item is Technology => typeof item === 'object' && item !== null,
-  )
-
   function changeMedia(direction: number) {
     setMediaIndex((current) => (current + direction + gallery.length) % gallery.length)
   }
@@ -173,13 +167,7 @@ export function ProjectView({ project }: Props) {
 
               {project.role && <h2 className="project-view__role">{project.role}</h2>}
 
-              {services.length > 0 && (
-                <div className="project-view__services">
-                  {services.map((service) => (
-                    <ServiceIcon key={service.id} service={service} showLabel />
-                  ))}
-                </div>
-              )}
+              <ServiceBadges services={project.services} />
 
               {project.projectURL && (
                 // <h3 className="project-view__header-link">
@@ -221,19 +209,11 @@ export function ProjectView({ project }: Props) {
           <div className="project-view__stage">
             <div className="project-view__visual">
               {!selectedFeature && (
-                <>
-                  {technologies.length > 0 && (
-                    <div className="project-view__overview-technologies">
-                      <h3>Built With</h3>
-
-                      <div className="project-view__technologies">
-                        {technologies.map((technology) => (
-                          <TechnologyIcon key={technology.id} technology={technology} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
+                <TechnologyBadges
+                  technologies={project.technologies}
+                  heading="Built With"
+                  divider
+                />
               )}
               <div className="project-view__screen">
                 {selectedMedia ? (

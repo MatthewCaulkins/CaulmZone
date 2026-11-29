@@ -10,6 +10,12 @@
   top: 55rem;
 }
 
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  .parallax-scene__aurora {
+    top: 23rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .parallax-scene__aurora {
     opacity: 0.7;
