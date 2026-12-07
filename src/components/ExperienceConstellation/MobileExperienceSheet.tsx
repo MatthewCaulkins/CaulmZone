@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import type { Ref } from 'react'
 import { createPortal } from 'react-dom'
 
 import type { Experience } from '@/payload-types'
@@ -11,15 +12,10 @@ import './MobileExperienceSheet.scss'
 type Props = {
   experience: Experience
   onClose: () => void
+  sheetRef: Ref<HTMLElement>
 }
 
-export function MobileExperienceSheet({ experience, onClose }: Props) {
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
+export function MobileExperienceSheet({ experience, onClose, sheetRef }: Props) {
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -34,10 +30,9 @@ export function MobileExperienceSheet({ experience, onClose }: Props) {
     }
   }, [onClose])
 
-  if (!mounted) return null
-
   return createPortal(
     <aside
+      ref={sheetRef}
       className="mobile-experience-sheet"
       aria-label={`${experience.organization} experience`}
       style={{

@@ -1,10 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
-import type { CSSProperties, RefObject } from 'react'
+import type { CSSProperties } from 'react'
 
 import './Terrain.scss'
-import { calculateTerrainLayout } from '@/lib/terrainScale'
 
 import type { GraphicsQuality } from './GraphicsQuality'
 import { CloudLayer } from './CloudLayer'
@@ -23,32 +21,7 @@ const layers: SceneLayer[] = [
   { id: 'lake', src: '/scene/lake_gentle_loop.gif', speed: 0.045 },
 ]
 
-export function Terrain({
-  sceneRef,
-  graphics,
-}: {
-  sceneRef: RefObject<HTMLDivElement | null>
-  graphics: GraphicsQuality
-}) {
-  useEffect(() => {
-    const scene = sceneRef.current
-    if (!scene) return
-
-    const updateTerrainLayout = () => {
-      const { scale, bottomFactor } = calculateTerrainLayout(window.innerWidth, window.innerHeight)
-
-      scene.style.setProperty('--terrain-scale', scale.toFixed(4))
-      scene.style.setProperty('--terrain-bottom-factor', bottomFactor.toFixed(4))
-    }
-
-    updateTerrainLayout()
-    window.addEventListener('resize', updateTerrainLayout)
-
-    return () => {
-      window.removeEventListener('resize', updateTerrainLayout)
-    }
-  }, [sceneRef])
-
+export function Terrain({ graphics }: { graphics: GraphicsQuality }) {
   return (
     <>
       {layers.map((layer) => (

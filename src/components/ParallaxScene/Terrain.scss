@@ -32,7 +32,7 @@
     z-index: 13;
   }
 
-  // Updated directly on the scene element by Terrain.tsx.
+  // Updated directly on the scene element by ParallaxScene.tsx.
   --terrain-scale: 1;
   --terrain-bottom-factor: 1;
 
@@ -120,7 +120,7 @@
   }
 }
 
-@media (max-width: 768px) and (orientation: portrait) {
+[data-scene-portrait] {
   .parallax-scene {
     &__mountains-mid {
       left: -310px;
@@ -138,21 +138,29 @@
     }
 
     &__lake {
-      bottom: 150px;
+      bottom: 240px;
+    }
+
+    &__trees {
+      bottom: 0px;
     }
   }
 }
-@media (max-height: 500px) and (orientation: landscape) {
+[data-scene-short-landscape] {
   .parallax-scene {
     // Landscape-specific composition
     &__trees {
-      bottom: 70px;
+      bottom: 0px;
     }
 
     &__lake {
       bottom: 200px;
     }
   }
+}
+
+[data-scene-mobile] .parallax-scene__layer {
+  will-change: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

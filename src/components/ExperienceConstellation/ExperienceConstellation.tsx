@@ -1,7 +1,7 @@
 'use client'
 
-import type { CSSProperties } from 'react'
-import { useState, useEffect } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Experience } from '@/payload-types'
 import { Constellation } from './Constellation'
 import { ExperienceCard } from './ExperienceCard'
@@ -16,7 +16,58 @@ type ExperienceConstellationProps = {
 export function ExperienceConstellation({ experiences }: ExperienceConstellationProps) {
   const [selectedId, setSelectedId] = useState<Experience['id'] | null>(null)
 
+  const sheetRef = useRef<HTMLElement>(null)
+  const selectedTrigger = useRef<HTMLButtonElement | null>(null)
+
+  const closeExperience = useCallback(() => {
+    setSelectedId(null)
+    selectedTrigger.current?.focus({ preventScroll: true })
+  }, [])
+
+  function selectExperience(event: MouseEvent<HTMLButtonElement>, id: Experience['id']) {
+    if (selectedId === id) {
+      setSelectedId(null)
+      return
+    }
+
+    selectedTrigger.current = event.currentTarget
+    setSelectedId(id)
+  }
+
   const selectedExperience = experiences.find((experience) => experience.id === selectedId)
+  const activeId = selectedExperience?.id
+
+  useEffect(() => {
+    const trigger = selectedTrigger.current
+    if (activeId == null || !trigger) return
+
+    const viewport = window.visualViewport
+    const viewportTop = viewport?.offsetTop ?? 0
+    const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight)
+    let top = viewportTop
+    let bottom = viewportBottom
+
+    const sheet = sheetRef.current
+    if (sheet?.offsetHeight) {
+      const header = document.querySelector<HTMLElement>('.site-header')
+      if (header && getComputedStyle(header).visibility === 'visible') {
+        top = Math.max(top, header.getBoundingClientRect().bottom)
+      }
+
+      // The layout position excludes the sheet's slide-in transform.
+      bottom = Math.min(bottom, sheet.offsetTop)
+    }
+
+    const targetCenter = top < bottom ? (top + bottom) / 2 : (viewportTop + viewportBottom) / 2
+    const bounds = trigger.getBoundingClientRect()
+    const constellationCenter = bounds.top + bounds.height / 2
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    window.scrollBy({
+      top: constellationCenter - targetCenter,
+      behavior: reducedMotion ? 'instant' : 'smooth',
+    })
+  }, [activeId])
 
   const cardLayout = selectedExperience?.stargazer?.card
 
@@ -82,9 +133,7 @@ export function ExperienceConstellation({ experiences }: ExperienceConstellation
             key={experience.id}
             experience={experience}
             selected={selectedId === experience.id}
-            onSelect={() =>
-              setSelectedId((previous) => (previous === experience.id ? null : experience.id))
-            }
+            onSelect={(event) => selectExperience(event, experience.id)}
           />
         ))}
       </div>
@@ -101,7 +150,7 @@ export function ExperienceConstellation({ experiences }: ExperienceConstellation
       >
         {selectedExperience && (
           <div key={selectedExperience.id} className="experience-constellation__reveal">
-            <ExperienceCard experience={selectedExperience} />
+            <ExperienceCard experience={selectedExperience} onClose={closeExperience} />
           </div>
         )}
       </div>
@@ -109,7 +158,8 @@ export function ExperienceConstellation({ experiences }: ExperienceConstellation
       {selectedExperience && (
         <MobileExperienceSheet
           experience={selectedExperience}
-          onClose={() => setSelectedId(null)}
+          onClose={closeExperience}
+          sheetRef={sheetRef}
         />
       )}
     </div>

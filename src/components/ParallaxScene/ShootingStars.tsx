@@ -43,14 +43,6 @@ function pointOnCurve(m: Meteor, t: number): Point {
 export function ShootingStars({ director }: { director: SkyDirector }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const pendingSpawns = { current: 0 }
-
-  const unsubscribe = director.subscribe((event) => {
-    if (event.type === 'shooting-star') {
-      pendingSpawns.current += event.count
-    }
-  })
-
   useEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
@@ -61,20 +53,22 @@ export function ShootingStars({ director }: { director: SkyDirector }) {
     let width = 0
     let height = 0
     let frame = 0
-    let lastTime = 0
+    let pendingSpawns = 0
     let meteors: Meteor[] = []
 
-    function resize() {
-      const rect = canvas!.getBoundingClientRect()
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
 
       width = rect.width
       height = rect.height
 
-      canvas!.width = Math.round(width * dpr)
-      canvas!.height = Math.round(height * dpr)
+      const bufferWidth = Math.round(width * dpr)
+      const bufferHeight = Math.round(height * dpr)
+      if (canvas.width !== bufferWidth) canvas.width = bufferWidth
+      if (canvas.height !== bufferHeight) canvas.height = bufferHeight
 
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
     function spawn(now: number) {
@@ -100,23 +94,16 @@ export function ShootingStars({ director }: { director: SkyDirector }) {
       })
     }
 
-    function draw(now: number) {
-      frame = window.requestAnimationFrame(draw)
+    const draw = (now: number) => {
+      frame = 0
+      ctx.clearRect(0, 0, width, height)
 
+      const count = pendingSpawns
+      pendingSpawns = 0
       if (document.hidden || reducedMotion.matches || !width || !height) {
-        ctx!.clearRect(0, 0, width, height)
-        lastTime = now
+        meteors = []
         return
       }
-
-      if (!lastTime) {
-        lastTime = now
-      }
-
-      ctx!.clearRect(0, 0, width, height)
-
-      const count = pendingSpawns.current
-      pendingSpawns.current = 0
 
       for (let i = 0; i < count; i++) {
         spawn(now)
@@ -144,42 +131,48 @@ export function ShootingStars({ director }: { director: SkyDirector }) {
 
           const strength = (i + 1) / segments
 
-          ctx!.beginPath()
-          ctx!.moveTo(p1.x, p1.y)
-          ctx!.lineTo(p2.x, p2.y)
-          ctx!.strokeStyle = meteor.color
-          ctx!.globalAlpha = visibility * strength * strength * 0.85
-          ctx!.lineWidth = meteor.width * (0.15 + strength)
-          ctx!.lineCap = 'round'
-          ctx!.shadowBlur = 8 * strength
-          ctx!.shadowColor = meteor.color
-          ctx!.stroke()
+          ctx.beginPath()
+          ctx.moveTo(p1.x, p1.y)
+          ctx.lineTo(p2.x, p2.y)
+          ctx.strokeStyle = meteor.color
+          ctx.globalAlpha = visibility * strength * strength * 0.85
+          ctx.lineWidth = meteor.width * (0.15 + strength)
+          ctx.lineCap = 'round'
+          ctx.shadowBlur = 8 * strength
+          ctx.shadowColor = meteor.color
+          ctx.stroke()
         }
 
         const head = pointOnCurve(meteor, progress)
 
-        ctx!.globalAlpha = visibility
-        ctx!.shadowBlur = 12
-        ctx!.shadowColor = meteor.color
-        ctx!.fillStyle = '#ffffff'
-        ctx!.beginPath()
-        ctx!.arc(head.x, head.y, meteor.width, 0, Math.PI * 2)
-        ctx!.fill()
+        ctx.globalAlpha = visibility
+        ctx.shadowBlur = 12
+        ctx.shadowColor = meteor.color
+        ctx.fillStyle = '#ffffff'
+        ctx.beginPath()
+        ctx.arc(head.x, head.y, meteor.width, 0, Math.PI * 2)
+        ctx.fill()
       }
 
-      ctx!.globalAlpha = 1
-      ctx!.shadowBlur = 0
-      lastTime = now
+      ctx.globalAlpha = 1
+      ctx.shadowBlur = 0
+      if (meteors.length) frame = requestAnimationFrame(draw)
     }
 
+    const unsubscribe = director.subscribe((event) => {
+      if (event.type !== 'shooting-star' || document.hidden || reducedMotion.matches) return
+
+      pendingSpawns += event.count
+      if (!frame) frame = requestAnimationFrame(draw)
+    })
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
     resize()
-    window.addEventListener('resize', resize)
-    frame = window.requestAnimationFrame(draw)
 
     return () => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener('resize', resize)
-      unsubscribe
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      unsubscribe()
     }
   }, [director])
 

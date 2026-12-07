@@ -381,6 +381,28 @@ export const Experience: CollectionConfig = {
           ],
         },
 
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'mobileTitleX',
+              label: 'Mobile Title X (%)',
+              type: 'number',
+              min: 0,
+              max: 100,
+              admin: { description: 'Leave blank to use Title X.' },
+            },
+            {
+              name: 'mobileTitleY',
+              label: 'Mobile Title Y (%)',
+              type: 'number',
+              min: 0,
+              max: 100,
+              admin: { description: 'Leave blank to use Title Y.' },
+            },
+          ],
+        },
+
         // Illustration revealed when selected
         {
           name: 'artwork',

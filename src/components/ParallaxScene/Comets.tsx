@@ -76,8 +76,10 @@ export function Comets({
       width = rect.width
       height = rect.height
 
-      canvas.width = Math.max(1, Math.round(width * dpr))
-      canvas.height = Math.max(1, Math.round(height * dpr))
+      const bufferWidth = Math.max(1, Math.round(width * dpr))
+      const bufferHeight = Math.max(1, Math.round(height * dpr))
+      if (canvas.width !== bufferWidth) canvas.width = bufferWidth
+      if (canvas.height !== bufferHeight) canvas.height = bufferHeight
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
@@ -279,14 +281,15 @@ export function Comets({
 
     resize()
 
-    window.addEventListener('resize', resize)
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
     document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
       unsubscribeDirector()
       unsubscribeGraphics()
       cancelAnimationFrame(frame)
-      window.removeEventListener('resize', resize)
+      observer.disconnect()
       document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [director, graphics])

@@ -28,6 +28,25 @@
     gap: 1.5rem;
   }
 
+  &__close {
+    display: grid;
+    place-items: center;
+    align-self: flex-start;
+    flex: 0 0 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
   &__logo {
     display: flex;
     align-items: center;

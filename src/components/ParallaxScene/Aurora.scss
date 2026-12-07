@@ -12,12 +12,12 @@
 
 @media (max-width: 768px) {
   .parallax-scene__aurora {
-    top: 32rem;
+    top: 30rem;
   }
 }
-@media (max-height: 500px) and (orientation: landscape) {
+[data-scene-short-landscape] {
   .parallax-scene__aurora {
-    top: 30rem;
+    top: 25rem;
   }
 }
 

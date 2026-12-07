@@ -3,6 +3,7 @@ import * as migration_20261107_200907_service_icons from './20261107_200907_serv
 import * as migration_20261107_204033_media_storage_fields from './20261107_204033_media_storage_fields';
 import * as migration_20261126_041512_experience_details from './20261126_041512_experience_details';
 import * as migration_20261129_014625_experience_constellations from './20261129_014625_experience_constellations';
+import * as migration_20261207_002744_experience_mobile_title from './20261207_002744_experience_mobile_title';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261129_014625_experience_constellations.up,
     down: migration_20261129_014625_experience_constellations.down,
-    name: '20261129_014625_experience_constellations'
+    name: '20261129_014625_experience_constellations',
+  },
+  {
+    up: migration_20261207_002744_experience_mobile_title.up,
+    down: migration_20261207_002744_experience_mobile_title.down,
+    name: '20261207_002744_experience_mobile_title'
   },
 ];

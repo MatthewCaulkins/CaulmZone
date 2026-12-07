@@ -227,6 +227,14 @@ export interface Experience {
     titleX?: number | null;
     titleY?: number | null;
     /**
+     * Leave blank to use Title X.
+     */
+    mobileTitleX?: number | null;
+    /**
+     * Leave blank to use Title Y.
+     */
+    mobileTitleY?: number | null;
+    /**
      * Transparent SVG or PNG illustration. Use a square artboard.
      */
     artwork?: (number | null) | Media;
@@ -655,6 +663,8 @@ export interface ExperienceSelect<T extends boolean = true> {
             };
         titleX?: T;
         titleY?: T;
+        mobileTitleX?: T;
+        mobileTitleY?: T;
         artwork?: T;
         stars?:
           | T

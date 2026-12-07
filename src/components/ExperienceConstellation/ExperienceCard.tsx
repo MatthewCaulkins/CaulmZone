@@ -1,4 +1,5 @@
 import type { Experience } from '@/payload-types'
+import { X } from 'lucide-react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 import { SceneArrow } from '@/components/SceneArrow/SceneArrow'
@@ -8,6 +9,7 @@ import './ExperienceCard.scss'
 
 type ExperienceCardProps = {
   experience: Experience
+  onClose?: () => void
 }
 
 const EMPLOYMENT_TYPES = {
@@ -43,7 +45,7 @@ function formatEducationYears(start?: number | null, end?: number | null) {
   return end || start || null
 }
 
-export function ExperienceCard({ experience }: ExperienceCardProps) {
+export function ExperienceCard({ experience, onClose }: ExperienceCardProps) {
   const isEducation = experience.experienceType === 'education'
 
   const logo = experience.logo && typeof experience.logo === 'object' ? experience.logo : null
@@ -82,6 +84,17 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
             </div>
           )}
         </div>
+
+        {onClose && (
+          <button
+            type="button"
+            className="experience-card__close"
+            onClick={onClose}
+            aria-label="Close experience"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        )}
       </header>
 
       {isEducation && (

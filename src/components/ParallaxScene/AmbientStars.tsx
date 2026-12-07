@@ -42,8 +42,10 @@ function prepareCanvas(canvas: HTMLCanvasElement) {
   const rect = canvas.getBoundingClientRect()
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
 
-  canvas.width = Math.round(rect.width * dpr)
-  canvas.height = Math.round(rect.height * dpr)
+  const bufferWidth = Math.round(rect.width * dpr)
+  const bufferHeight = Math.round(rect.height * dpr)
+  if (canvas.width !== bufferWidth) canvas.width = bufferWidth
+  if (canvas.height !== bufferHeight) canvas.height = bufferHeight
 
   const ctx = canvas.getContext('2d')
   if (!ctx) return null

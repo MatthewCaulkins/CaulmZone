@@ -1,6 +1,6 @@
 'use client'
 
-import type { CSSProperties } from 'react'
+import type { CSSProperties, MouseEventHandler } from 'react'
 import type { Experience } from '@/payload-types'
 
 import { ConstellationStar } from './ConstellationStar'
@@ -10,7 +10,7 @@ import './Constellation.scss'
 type ConstellationProps = {
   experience: Experience
   selected: boolean
-  onSelect: () => void
+  onSelect: MouseEventHandler<HTMLButtonElement>
 }
 
 export function Constellation({ experience, selected, onSelect }: ConstellationProps) {
@@ -38,6 +38,8 @@ export function Constellation({ experience, selected, onSelect }: ConstellationP
 
     '--constellation-title-x': `${config?.titleX ?? 50}%`,
     '--constellation-title-y': `${config?.titleY ?? 90}%`,
+    '--constellation-mobile-title-x': `${config?.mobileTitleX ?? config?.titleX ?? 50}%`,
+    '--constellation-mobile-title-y': `${config?.mobileTitleY ?? config?.titleY ?? 90}%`,
     '--constellation-color': config?.color || 'var(--theme-secondary-light)',
 
     '--constellation-resting-color': 'color-mix(in srgb, var(--theme-primary-light) 55%, white)',

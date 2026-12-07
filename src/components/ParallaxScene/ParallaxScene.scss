@@ -19,3 +19,11 @@
     #080d20 100%
   );
 }
+
+.parallax-scene__viewport {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100vw;
+  height: 100svh;
+  visibility: hidden;
+}

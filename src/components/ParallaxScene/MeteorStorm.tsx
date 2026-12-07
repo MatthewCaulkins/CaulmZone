@@ -99,8 +99,10 @@ export function MeteorStorms({
       width = rect.width
       height = rect.height
 
-      canvas.width = Math.round(width * dpr)
-      canvas.height = Math.round(height * dpr)
+      const bufferWidth = Math.round(width * dpr)
+      const bufferHeight = Math.round(height * dpr)
+      if (canvas.width !== bufferWidth) canvas.width = bufferWidth
+      if (canvas.height !== bufferHeight) canvas.height = bufferHeight
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
@@ -314,7 +316,9 @@ export function MeteorStorms({
       }
 
       // Place the formation anywhere in the visible sky.
-      const visibleSkyBottom = Math.min(window.innerHeight * 0.52, height * 0.4)
+      const viewport = canvas.closest('.parallax-scene')?.querySelector('.parallax-scene__viewport')
+      const viewportHeight = viewport?.clientHeight ?? window.innerHeight
+      const visibleSkyBottom = Math.min(viewportHeight * 0.52, height * 0.4)
 
       const formationWidth = Math.min(width * 0.5, visibleSkyBottom * 0.55, 500)
 
@@ -379,15 +383,16 @@ export function MeteorStorms({
       if (document.hidden) clearStorm()
     }
 
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
     resize()
-    window.addEventListener('resize', resize)
     document.addEventListener('visibilitychange', handleVisibility)
 
     return () => {
       clearStorm()
       unsubscribe()
       unsubscribeGraphics()
-      window.removeEventListener('resize', resize)
+      observer.disconnect()
       document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [director, graphics])

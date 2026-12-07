@@ -122,8 +122,10 @@ export function Aurora({
 
       const scale = Math.min(settings.auroraResolution, settings.auroraDpr)
 
-      canvas.width = Math.max(1, Math.round(width * scale))
-      canvas.height = Math.max(1, Math.round(height * scale))
+      const bufferWidth = Math.max(1, Math.round(width * scale))
+      const bufferHeight = Math.max(1, Math.round(height * scale))
+      if (canvas.width !== bufferWidth) canvas.width = bufferWidth
+      if (canvas.height !== bufferHeight) canvas.height = bufferHeight
 
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
 

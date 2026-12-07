@@ -9,7 +9,6 @@ type Cloud = {
   element: HTMLImageElement
   awake: boolean
   x: number
-  y: number
   width: number
   speed: number
   opacity: number
@@ -103,14 +102,13 @@ export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: G
     const clouds: Cloud[] = []
 
     let width = container.clientWidth
-    let height = container.clientHeight
     let lastTime = performance.now()
     let nextSpawn = lastTime + random(1000, 4000)
     let timer: ReturnType<typeof setInterval> | undefined
 
     const getMaxActive = () => {
       const baseMax =
-        window.innerWidth < MOBILE_BREAKPOINT ? MOBILE_MAX_ACTIVE[depth] : config.maxActive
+        width <= MOBILE_BREAKPOINT ? MOBILE_MAX_ACTIVE[depth] : config.maxActive
 
       return Math.max(1, Math.floor(baseMax * graphics.settings.cloudMultiplier))
     }
@@ -139,7 +137,6 @@ export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: G
         element,
         awake: false,
         x: 0,
-        y: 0,
         width: 0,
         speed: 0,
         opacity: 0,
@@ -154,7 +151,7 @@ export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: G
       const cloud = clouds.find((cloud) => !cloud.awake)
       if (!cloud) return
 
-      const scale = window.innerWidth < MOBILE_BREAKPOINT ? 0.7 : 1
+      const scale = width <= MOBILE_BREAKPOINT ? 0.7 : 1
 
       cloud.width = random(...config.width) * scale
       cloud.speed = random(...config.speed)
@@ -163,12 +160,13 @@ export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: G
       cloud.x = initial
         ? random(0, Math.max(0, width - cloud.width))
         : -cloud.width - random(20, 120)
-      cloud.y = height * random(config.yRange[0] / 100, config.yRange[1] / 100)
 
       cloud.element.src = choose(config.assets)
+      // Keep each cloud in its depth band's percentage range as the scene resizes.
+      cloud.element.style.top = `${random(...config.yRange)}%`
       cloud.element.style.width = `${cloud.width}px`
       cloud.element.style.opacity = `${cloud.opacity}`
-      cloud.element.style.transform = `translate3d(${cloud.x}px, ${cloud.y}px, 0)`
+      cloud.element.style.transform = `translate3d(${cloud.x}px, 0, 0)`
       cloud.element.style.visibility = 'visible'
 
       cloud.awake = true
@@ -194,7 +192,7 @@ export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: G
 
         cloud.x += (cloud.speed * dt) / 1000
 
-        cloud.element.style.transform = `translate3d(${cloud.x}px, ${cloud.y}px, 0)`
+        cloud.element.style.transform = `translate3d(${cloud.x}px, 0, 0)`
 
         if (cloud.x > width + 100) {
           cloud.awake = false
@@ -210,7 +208,6 @@ export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: G
 
     const resize = () => {
       width = container.clientWidth
-      height = container.clientHeight
 
       const newMaxActive = getMaxActive()
 
@@ -242,14 +239,14 @@ export function CloudLayer({ depth, graphics }: { depth: CloudDepth; graphics: G
     const observer = new ResizeObserver(resize)
     observer.observe(container)
 
-    window.addEventListener('resize', resize)
+    const unsubscribe = graphics.subscribe(resize)
 
     timer = setInterval(update, 50)
 
     return () => {
       if (timer) clearInterval(timer)
       observer.disconnect()
-      window.removeEventListener('resize', resize)
+      unsubscribe()
 
       for (const cloud of clouds) {
         cloud.element.remove()

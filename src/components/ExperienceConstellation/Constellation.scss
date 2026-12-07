@@ -198,6 +198,13 @@
   }
 }
 
+@media (max-width: 768px), (max-height: 500px) and (orientation: landscape) {
+  .constellation__title {
+    left: var(--constellation-mobile-title-x);
+    top: var(--constellation-mobile-title-y);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .constellation {
     &__illustration,
