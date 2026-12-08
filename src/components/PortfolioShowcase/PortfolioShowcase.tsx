@@ -35,6 +35,14 @@ export function PortfolioShowcase({ projects, experience }: PortfolioShowcasePro
     }
   }, [])
 
+  // Leaving History clears any selected experience (including the mobile sheet,
+  // which is portaled outside this panel), so it's fresh when revisited.
+  useEffect(() => {
+    if (view !== 'history') {
+      window.dispatchEvent(new Event('caulmzone:history-closed'))
+    }
+  }, [view])
+
   return (
     <div className="portfolio-showcase">
       <div className="container scene-floating-content">

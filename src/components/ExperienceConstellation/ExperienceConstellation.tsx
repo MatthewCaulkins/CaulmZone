@@ -92,10 +92,18 @@ export function ExperienceConstellation({ experiences }: ExperienceConstellation
       }
     }
 
+    // Deselect without restoring focus: the trigger is inside the now-inert panel.
+    const handleHistoryClosed = () => {
+      selectedTrigger.current = null
+      setSelectedId(null)
+    }
+
     window.addEventListener('caulmzone:stargaze-changed', handleStargaze)
+    window.addEventListener('caulmzone:history-closed', handleHistoryClosed)
 
     return () => {
       window.removeEventListener('caulmzone:stargaze-changed', handleStargaze)
+      window.removeEventListener('caulmzone:history-closed', handleHistoryClosed)
     }
   }, [])
 
