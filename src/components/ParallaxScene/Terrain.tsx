@@ -14,6 +14,9 @@ type SceneLayer = {
 }
 
 const layers: SceneLayer[] = [
+  // Lowest terrain layer: shares the far mountains' z-index and is listed first,
+  // so it renders behind every other terrain layer.
+  { id: 'beach', src: '/scene/beach.png', speed: 0.12 },
   { id: 'mountains-far', src: '/scene/mountains_far.png', speed: 0.025 },
   { id: 'mountains-mid', src: '/scene/mountains_mid.png', speed: 0.055 },
   { id: 'hills', src: '/scene/foreground_hills.png', speed: 0.085 },

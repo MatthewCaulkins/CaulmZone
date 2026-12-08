@@ -37,18 +37,40 @@
   --terrain-bottom-factor: 1;
 
   // Existing scene positions
+  --scene-beach-bottom: 43svh;
   --scene-mountains-far-bottom: 113svh;
   --scene-mountains-mid-bottom: 100svh;
   --scene-hills-bottom: 65svh;
   --scene-trees-bottom: 15svh;
-  --scene-lake-bottom: 17svh;
 
   // Existing vertical corrections
   --mountains-far-correction: 0.1875;
   --mountains-mid-correction: 0.1875;
   --hills-correction: 0.1836;
   --trees-correction: 0.125;
-  --lake-correction: 0.372;
+
+  // Beach fine-tuning (overridden per layout below)
+  // --scene-beach-bottom is the position at a 2:1 viewport (the unscaled terrain
+  // baseline); --beach-correction moves it down as the viewport narrows, at the
+  // trees' rate, and up as it widens.
+  --beach-correction: 0.125;
+  --beach-scale: 1;
+  --beach-offset-x: 0px;
+  --beach-aspect: 0.35; // beach.png height / width (742 / 2120)
+
+  // Lake rides on the beach: its bottom sits --lake-on-beach of the way up the
+  // beach image, so both scale and move together at every viewport size.
+  // Raise/lower the fraction to move the lake relative to the beach,
+  // --lake-offset-y for a fixed nudge.
+  --lake-on-beach: 0.16;
+  --lake-offset-y: 0svh;
+
+  // Derived; don't edit directly.
+  --beach-bottom: calc(
+    var(--scene-beach-bottom) + (100vw - 200svh) * var(--beach-correction) *
+      var(--terrain-bottom-factor)
+  );
+  --beach-height: calc(100vw * var(--terrain-scale) * var(--beach-scale) * var(--beach-aspect));
 
   &__layer {
     position: absolute;
@@ -58,8 +80,24 @@
     user-select: none;
     will-change: transform;
 
+    // --terrain-scroll is only set for static desktop-shaped layouts (see below);
+    // otherwise terrain follows the live --scene-scroll.
     transform: translateX(var(--layer-x, 0px))
-      translateY(calc(var(--scene-scroll) * var(--layer-speed)));
+      translateY(calc(var(--terrain-scroll, var(--scene-scroll)) * var(--layer-speed)));
+  }
+
+  &__beach {
+    // Lowest terrain layer: shares the far mountains' z-index and comes first
+    // in the DOM, so it renders behind all other terrain (above the far clouds).
+    z-index: 10;
+    pointer-events: none;
+    // Same responsive width scaling as the trees, plus an independent multiplier.
+    width: calc(100% * var(--terrain-scale) * var(--beach-scale));
+    left: calc(
+      (100% - 100% * var(--terrain-scale) * var(--beach-scale)) / 2 + var(--beach-offset-x)
+    );
+
+    bottom: var(--beach-bottom);
   }
 
   &__mountains-far,
@@ -103,8 +141,7 @@
     left: calc((100% - 100% * var(--terrain-scale) * var(--lake-scale, 1)) / 2);
 
     bottom: calc(
-      var(--scene-lake-bottom) + (100vw - 100svh) * var(--lake-correction) *
-        var(--terrain-bottom-factor)
+      var(--beach-bottom) + var(--beach-height) * var(--lake-on-beach) + var(--lake-offset-y)
     );
   }
 
@@ -122,6 +159,12 @@
 
 [data-scene-portrait] {
   .parallax-scene {
+    // Beach fine-tuning (portrait)
+    --scene-beach-bottom: 0px;
+    --beach-correction: 0;
+    --beach-scale: 1;
+    --beach-offset-x: 0px;
+
     &__mountains-mid {
       left: -310px;
       right: auto;
@@ -138,7 +181,7 @@
     }
 
     &__lake {
-      bottom: 240px;
+      bottom: 280px;
     }
 
     &__trees {
@@ -148,6 +191,12 @@
 }
 [data-scene-short-landscape] {
   .parallax-scene {
+    // Beach fine-tuning (short landscape)
+    --scene-beach-bottom: 50px;
+    --beach-correction: 0;
+    --beach-scale: 1;
+    --beach-offset-x: 0px;
+
     // Landscape-specific composition
     &__trees {
       bottom: 0px;
@@ -156,11 +205,36 @@
     &__lake {
       bottom: 200px;
     }
+
+    // &__beach {
+    //   bottom: 120px;
+    // }
   }
 }
 
 [data-scene-mobile] .parallax-scene__layer {
   will-change: auto;
+
+  // &.parallax-scene {
+  //   &__beach__beach {
+  //   bottom: 470px;
+  // }
+  // &__lake {
+  //   bottom: 590px;
+  // }
+  // &__hills {
+  //   bottom: 820px;
+  // }
+  // }
+}
+
+// Static desktop-shaped layouts (touch devices / device emulation that aren't
+// portrait or short landscape) use the desktop composition, which is tuned at the
+// end of the scene scroll. With parallax off, --scene-scroll is 0 and every layer
+// would sit (scene height - viewport) * speed too high (~30svh for the trees), so
+// pin terrain to that resting scroll position instead. Static: no listeners.
+[data-scene-mobile]:not([data-scene-portrait]):not([data-scene-short-landscape]) .parallax-scene {
+  --terrain-scroll: calc(var(--scene-height) - 100svh);
 }
 
 @media (prefers-reduced-motion: reduce) {
